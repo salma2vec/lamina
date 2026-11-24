@@ -186,7 +186,7 @@ export class FlatView {
     const safe = safeArea(w, h);
     if (!sl || !this.img) {
       ctx.fillStyle = INK3;
-      ctx.font = 'italic 15px ' + getComputedStyle(document.documentElement).getPropertyValue('--serif');
+      ctx.font = '14px ' + getComputedStyle(document.documentElement).getPropertyValue('--sans');
       ctx.textAlign = 'center';
       ctx.fillText('The plane is outside the specimen.', w / 2, h / 2);
       ctx.textAlign = 'start';

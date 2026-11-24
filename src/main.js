@@ -11,7 +11,8 @@ import { PatternMode } from './ui/gl/pattern.js';
 import { FlatView } from './ui/flat.js';
 import { Histogram } from './ui/histogram.js';
 import { Panels, installTips } from './ui/popover.js';
-import { VSlider } from './ui/vslider.js';
+import { PrimarySlider } from './ui/vslider.js';
+import { toolsFor, primaryFor } from './ui/tools.js';
 import { renderLevels, renderPresets, renderSwatches, renderSheet, renderFacts, renderChips } from './ui/panels.js';
 import { loadFiles, syntheticVolume, cancelLoad, runJob } from './ui/loader.js';
 import { runExport } from './ui/export.js';
@@ -30,7 +31,15 @@ const still = ['section', 'cane', 'pattern'].includes(query.get('still')) ? quer
 const body = document.body;
 if (still) body.classList.add('still');
 
-for (const b of $$('[data-icon]')) b.innerHTML = icon(b.dataset.icon);
+for (const b of $$('[data-icon]')) {
+  b.innerHTML = icon(b.dataset.icon);
+  // Toolbar tiles carry a short name under the icon.
+  if (b.dataset.label) {
+    b.append(el('span', { class: 'tl', text: b.dataset.label }));
+    b.setAttribute('aria-label', b.dataset.label);
+  }
+}
+const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
 const app = new App();
 const glOK = webglAvailable();
@@ -69,13 +78,13 @@ let flatOn = !glOK;
 /** What changed since a view last drew it. */
 const dirty = { section: true, crop: true, cane: true, pattern: true, sheet: true };
 
-/* ---------- Status line ---------- */
+/* ---------- Status, progress and errors (under the caption) ---------- */
 
-const status = { kind: null, timer: 0 };
+const status = { kind: null, timer: 0, file: '' };
 /**
- * Show one quiet line at the bottom left.
+ * Show one quiet line under the caption.
  * @param {string|null} text
- * @param {{kind?:'progress'|'error'|'note'|'toast', p?:number, action?:string, onAction?:()=>void}} [o]
+ * @param {{kind?:'progress'|'note'|'toast', p?:number, action?:string, onAction?:()=>void}} [o]
  */
 function say(text, o = {}) {
   const kind = o.kind || 'toast';
@@ -84,7 +93,6 @@ function say(text, o = {}) {
   if (!text) { st.hidden = true; status.kind = null; return; }
   status.kind = kind;
   st.hidden = false;
-  st.classList.toggle('error', kind === 'error');
   $('#status-text').textContent = text;
   const act = $('#status-action');
   act.hidden = !o.action;
@@ -95,13 +103,19 @@ function say(text, o = {}) {
   if (kind === 'toast') status.timer = setTimeout(() => say(null), 2600);
 }
 const toast = (msg) => say(msg, { kind: 'toast' });
-const dismiss = { action: 'Dismiss', onAction: () => say(null) };
-function showError(msg) { if (msg) say(msg, { kind: 'error', ...dismiss }); else if (status.kind === 'error') say(null); }
-function showNote(msg) { if (msg) say(msg, { kind: 'note', ...dismiss }); else if (status.kind === 'note') say(null); }
+/** A calm card with the plain message and a way on. */
+function showError(msg) {
+  $('#error-card').hidden = !msg;
+  $('#error-text').textContent = msg || '';
+}
+function showNote(msg) { if (msg) say(msg, { kind: 'note', action: 'Dismiss', onAction: () => say(null) }); else if (status.kind === 'note') say(null); }
 function progress(p, label) {
   if (p === null) { if (status.kind === 'progress') say(null); return; }
-  say(label || 'Loading', { kind: 'progress', p, action: 'Cancel', onAction: () => cancelLoad() });
+  const text = status.file ? `${status.file} · ${label || 'Loading'}` : label || 'Loading';
+  say(`${text}${p > 0 ? ` · ${Math.round(p * 100)}%` : ''}`, { kind: 'progress', p, action: 'Cancel', onAction: () => cancelLoad() });
 }
+$('#error-dismiss').addEventListener('click', () => showError(''));
+$('#error-open').addEventListener('click', () => { showError(''); $('#file-input').click(); });
 
 /* ---------- Modes and views ---------- */
 
@@ -110,11 +124,54 @@ const isTemplate = () => !!(app.source && app.source.kind === 'template');
 const usingFlat = () => !glOK || (mode === 'section' && isTemplate()) || (flatOn && mode !== 'pattern');
 
 function setMode(m) {
+  if (m !== mode) crossfade();
   mode = m;
   for (const k of ['section', 'cane', 'pattern']) body.classList.toggle(`mode-${k}`, k === m);
   $$('.modes [role="tab"]').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.mode === m)));
   app.setHorizon(m === 'section' ? 'crop' : m === 'cane' ? 'sheet' : 'pattern');
   refreshView(true);
+  updateTools();
+}
+
+/** Fade from the view as it is now to whatever is drawn next. */
+function crossfade() {
+  if (reduceMotion.matches || still || !app.source) return;
+  const src = usingFlat() ? $('#flat') : $('#gl');
+  if (src.hidden || !src.width) return;
+  if (src.id === 'gl') stage.draw();
+  const f = $('#fade');
+  f.width = src.width;
+  f.height = src.height;
+  f.getContext('2d').drawImage(src, 0, 0);
+  f.classList.remove('go');
+  f.style.opacity = '1';
+  requestAnimationFrame(() => requestAnimationFrame(() => { f.classList.add('go'); f.style.opacity = '0'; }));
+}
+
+/** Show the tools that act on this step, in order, and the left-edge control. */
+function updateTools() {
+  const want = toolsFor(mode, app.source ? app.source.kind : null);
+  const bar = $('#tools');
+  for (const t of want) bar.append($(`[data-tool="${t}"]`, bar));
+  for (const b of $$('[data-tool]', bar)) {
+    const on = want.includes(b.dataset.tool);
+    if (on && b.hidden) {
+      b.hidden = false;
+      b.classList.add('out');
+      requestAnimationFrame(() => requestAnimationFrame(() => b.classList.remove('out')));
+    } else if (!on && !b.hidden && !b.classList.contains('out')) {
+      b.classList.add('out');
+      setTimeout(() => { if (b.classList.contains('out')) b.hidden = true; }, reduceMotion.matches ? 0 : 120);
+    }
+    if (!on && panels.current && panels.current.id === `panel-${b.dataset.panel}`) panels.close(false);
+  }
+  bar.hidden = !want.length;
+  // The slot at the end of the bar holds 3D | Flat, or in Pattern the form: Slab | Bowl.
+  $('#viewswitch').hidden = mode === 'pattern';
+  $('#formswitch').hidden = mode !== 'pattern';
+  $('#viewswitch').classList.toggle('faded', !glOK || (mode === 'section' && isTemplate()));
+  $('#chips-row').classList.toggle('faded', mode === 'section' || !app.source);
+  updatePrimary();
 }
 
 /**
@@ -131,10 +188,7 @@ function refreshView(modeChanged = false, apply = true) {
   }
   flat.mode = mode === 'section' && isTemplate() ? 'cane' : mode;
   flat.visible = f;
-  const t = $('#flat-toggle');
-  t.setAttribute('aria-pressed', String(flatOn));
-  t.innerHTML = icon(flatOn ? 'cube' : 'flat');
-  t.dataset.tip = flatOn ? '3D view' : 'Flat view';
+  $$('#viewswitch button').forEach((b) => b.setAttribute('aria-checked', String((b.dataset.view === 'flat') === flatOn)));
   if (f) { if (apply) flat.draw(); return; }
   if (modeChanged) stage.show(mode);
   if (apply) applyVisible();
@@ -171,7 +225,13 @@ function applyVisible() {
 }
 
 $$('.modes [role="tab"]').forEach((b) => b.addEventListener('click', () => setMode(b.dataset.mode)));
-$('#flat-toggle').addEventListener('click', () => { flatOn = !flatOn; refreshView(true); });
+function setFlat(on) {
+  if (on === flatOn || !glOK) return;
+  crossfade();
+  flatOn = on;
+  refreshView(true);
+}
+$$('#viewswitch button').forEach((b) => b.addEventListener('click', () => setFlat(b.dataset.view === 'flat')));
 
 /* ---------- Controls ---------- */
 
@@ -205,6 +265,7 @@ const segSyncs = [
   segment('#slab-seg', 'slab', () => app.params.slab.mode, (v) => { app.params.slab.mode = v; app.changed('slab.mode'); }),
   segment('#levels-seg', 'levels', () => app.params.levels, (v) => setLevels(+v)),
   segment('#preview-seg', 'preview', () => app.params.pattern.preview, (v) => { app.params.pattern.preview = v; app.changed('pattern.preview'); }),
+  segment('#formswitch', 'form', () => app.params.pattern.preview, (v) => { app.params.pattern.preview = v; app.changed('pattern.preview'); }),
   segment('#shape-seg', 'shape', () => app.params.outline.shape, (v) => { app.params.outline.shape = v; app.changed('outline.shape'); }),
   segment('#layout-seg', 'layout', () => app.params.pattern.layout, (v) => { app.params.pattern.layout = v; app.changed('pattern.layout'); }),
 ];
@@ -230,14 +291,73 @@ for (const r of $$('input[type="range"]')) {
   r.addEventListener('change', () => app.settle());
 }
 
-const offsetSlider = new VSlider($('#offset-slider'), {
-  get: () => app.params.plane.offset,
-  set: (v) => { app.params.plane.offset = v; app.changed('plane.offset'); syncAll(); },
-  range: () => app.offsetRange(),
-  format: (v) => formatOut(v, 'len', app.unit),
-  start: () => { app.interactive = true; },
-  end: () => app.settle(),
-});
+/* The tall slider on the left edge holds the control changed most in each step. */
+const primary = new PrimarySlider($('#primary-slider'), { start: () => { app.interactive = true; }, end: () => app.settle() });
+primary.onSync = (label, text) => {
+  $('#primary-label').textContent = label;
+  $('#primary-value').textContent = text;
+};
+let primaryKey = '';
+
+/** Choose the left-edge control for the current step and source. */
+function updatePrimary() {
+  const d = primaryFor(mode, app.source);
+  const box = $('#primary');
+  const key = d ? `${mode}:${d.key}:${isTemplate() ? app.source.template.id : ''}` : '';
+  if (key !== primaryKey) {
+    primaryKey = key;
+    if (!d) {
+      primary.show(null);
+      box.hidden = true;
+    } else {
+      box.hidden = false;
+      primary.show(primaryControl(d));
+      if (!reduceMotion.matches) {
+        box.classList.add('out');
+        requestAnimationFrame(() => requestAnimationFrame(() => box.classList.remove('out')));
+      }
+    }
+  }
+  placePrimary();
+}
+
+/** A primary-slider control for a descriptor from primaryFor(). */
+function primaryControl(d) {
+  if (d.template) {
+    const dec = (String(d.step).split('.')[1] || '').length;
+    return {
+      label: d.label, min: d.min, max: d.max, step: d.step,
+      get: () => app.source.values[d.key],
+      set: (v) => { app.source.values[d.key] = v; app.changed('template'); syncTemplateParams(); },
+      format: (v) => `${Number(v).toFixed(dec)}${d.unit ? ` ${d.unit}` : ''}`,
+    };
+  }
+  const path = d.key.split('.');
+  const get = () => app.params[path[0]][path[1]];
+  if (d.key === 'plane.offset') {
+    return {
+      label: d.label, min: () => -app.offsetRange(), max: () => app.offsetRange(), step: 0,
+      get, set: (v) => { app.params.plane.offset = v; app.changed('plane.offset'); syncAll(); },
+      format: (v) => formatOut(v, 'len', app.unit),
+    };
+  }
+  return {
+    label: d.label, min: d.min, max: d.max, step: d.step,
+    get, set: (v) => { app.params[path[0]][path[1]] = v; app.changed(d.key); syncAll(); },
+    format: (v) => formatOut(v, d.unit, app.unit),
+  };
+}
+
+/** Put the slider under the left toolbar, as tall as the space allows. */
+function placePrimary() {
+  const box = $('#primary');
+  if (box.hidden) return;
+  const top = $('.toolbar.left').getBoundingClientRect().bottom + 18;
+  const room = window.innerHeight - top - (window.innerWidth <= 600 ? 150 : 110);
+  box.style.top = `${Math.round(top)}px`;
+  $('#primary-slider').style.height = `${Math.round(Math.max(110, Math.min(300, room)))}px`;
+}
+window.addEventListener('resize', placePrimary);
 
 function syncRanges() {
   const r = app.offsetRange();
@@ -256,7 +376,7 @@ function syncAll() {
   syncRanges();
   sync();
   segSyncs.forEach((f) => f());
-  offsetSlider.sync();
+  primary.sync();
   body.classList.toggle('not-loaf', app.params.outline.shape !== 'rectangle');
 }
 
@@ -361,7 +481,11 @@ app.on('palette', drawPalette);
 // Edits in the clay list: refresh the preset list only, so the field being typed in keeps focus.
 app.on('palette-light', drawPresets);
 
-const drawChips = () => renderChips($('#chips'), app, { open: (a) => panels.toggle('clays', a), step: (d) => setLevels(app.params.levels + d) });
+const drawChips = () => {
+  renderChips($('#chips'), app, { open: (a) => panels.toggle('clays', a), step: (d) => setLevels(app.params.levels + d) });
+  const n = app.params.levels;
+  $('#chips-label').textContent = `${n} clay${n === 1 ? '' : 's'}`;
+};
 
 /* ---------- Panels ---------- */
 
@@ -390,7 +514,8 @@ for (const t of TEMPLATES) {
   const b = el('button', { 'data-id': t.id, title: t.summary }, [el('span', { class: 'name', text: t.name }), el('span', { class: 'desc', text: first })]);
   b.addEventListener('click', () => {
     loadTemplate(t.id);
-    panels.open('template', $('[data-panel="template"]'));
+    if (mode === 'section') setMode('cane');
+    requestAnimationFrame(() => panels.open('template', $('[data-panel="template"]')));
   });
   $('#template-list').append(el('li', {}, [b]));
 }
@@ -433,12 +558,25 @@ function renderTemplateParams() {
     const out = el('output', { text: fmt(s.values[q.key]) });
     const r = el('input', { type: 'range', id, min: q.min, max: q.max, step: q.step, value: s.values[q.key] });
     r.addEventListener('pointerdown', () => { app.interactive = true; });
-    r.addEventListener('input', () => { s.values[q.key] = parseFloat(r.value); out.textContent = fmt(r.value); app.changed('template'); });
+    r.addEventListener('input', () => { s.values[q.key] = parseFloat(r.value); out.textContent = fmt(r.value); app.changed('template'); primary.sync(); });
     r.addEventListener('change', () => app.settle());
     return el('div', { class: 'row' }, [el('label', { for: id, text: q.label, title: q.label }), r, out]);
   });
   $('#template-params').replaceChildren(...rows);
   panels.place();
+}
+
+/** Bring the template's controls in line with its values (after the left slider moved one). */
+function syncTemplateParams() {
+  const s = app.source;
+  if (!s || s.kind !== 'template') return;
+  for (const q of s.template.params) {
+    const i = $(`#tp-${q.key}`);
+    if (!i || document.activeElement === i) continue;
+    i.value = s.values[q.key];
+    const out = i.nextElementSibling;
+    if (out && out.tagName === 'OUTPUT') out.textContent = `${Number(s.values[q.key]).toFixed(decimals(q.step))}${q.unit ? ` ${q.unit}` : ''}`;
+  }
 }
 $('#template-reset').addEventListener('click', () => {
   const s = app.source;
@@ -454,9 +592,10 @@ let loadSeq = 0;
 let pendingSession = null;
 let pendingScale = null;
 
-function beginLoad(label) {
+function beginLoad(label, file = '') {
   cancelLoad();
   showError('');
+  status.file = file;
   progress(0, label);
   return ++loadSeq;
 }
@@ -488,7 +627,7 @@ async function loadSynthetic(id, overrides) {
 
 async function handleFiles(files) {
   if (!files || !files.length) return;
-  const seq = beginLoad('Reading');
+  const seq = beginLoad('Reading', files.length > 1 ? `${files.length} files` : files[0].name);
   try {
     const r = await loadFiles(files, (p, label) => seq === loadSeq && progress(p, label));
     if (seq !== loadSeq) return;
@@ -552,8 +691,6 @@ app.on('source', (s) => {
   body.classList.toggle('is-template', !!(s && s.kind === 'template'));
   $$('#template-list button').forEach((b) => b.classList.toggle('on', !!(s && s.kind === 'template' && s.template.id === b.dataset.id)));
   if (s && s.kind === 'template') renderTemplateParams();
-  $('#plane-controls').hidden = !!(s && s.kind === 'image');
-  $('#plane-none').hidden = !(s && s.kind === 'image');
   renderFacts($('#source-facts'), app);
   const sf = $('#scale-field');
   const showScale = s && !s.synthetic && (s.kind === 'mesh' || !s.unitKnown || s.userScale);
@@ -577,6 +714,8 @@ app.on('source', (s) => {
   }
   Object.keys(dirty).forEach((k) => { dirty[k] = true; });
   refreshView(true, false);
+  primaryKey = '';
+  updateTools();
   panels.place();
 });
 
@@ -680,11 +819,29 @@ async function doExport(kind) {
   }
 }
 $$('[data-export]').forEach((b) => b.addEventListener('click', () => doExport(b.dataset.export)));
+let paper = 'a4';
+$$('#paper-seg button').forEach((b) => b.addEventListener('click', () => {
+  paper = b.dataset.paper;
+  $$('#paper-seg button').forEach((x) => x.setAttribute('aria-checked', String(x === b)));
+}));
+$('#print-sheet-btn').addEventListener('click', () => doExport(`print-${paper}`));
 
 /* ---------- Today ---------- */
 
 let todayReturn = null;
-const today = new Today((pick) => loadSynthetic(pick.id, { plane: pick.plane, crop: pick.crop, levels: pick.spec.levels }), toast);
+const today = new Today({
+  app,
+  openSpecimen: (pick) => loadSynthetic(pick.id, { plane: pick.plane, crop: pick.crop, levels: pick.spec.levels }),
+  openTemplate: (id, values) => loadTemplate(id, values),
+  openPlane: (plane) => {
+    Object.assign(app.params.plane, plane);
+    app.changed('plane.offset');
+    syncAll();
+    setMode('section');
+  },
+  openFile: () => $('#file-input').click(),
+  toast,
+});
 today.onClose = () => {
   $('#app').inert = false;
   const back = todayReturn && document.contains(todayReturn) ? todayReturn : $('#tb-today');
@@ -696,16 +853,71 @@ function openToday() {
   panels.close(false);
   today.open();
   $('#app').inert = true;
-  $('#timer-start').focus();
+  const first = $('#today')['dataset'].state === 'ready' ? $('#timer-start') : $('#today [data-close="today"]');
+  first.focus();
 }
 $('#tb-today').addEventListener('click', openToday);
-$('[data-close="today"]').addEventListener('click', () => today.close());
+$$('[data-close="today"]').forEach((b) => b.addEventListener('click', () => today.close()));
+
+/* ---------- Welcome card and the three steps ---------- */
+
+const STEPS = [
+  ['specimens', 'Choose a fossil', ' — a study volume, a template, or your own scan'],
+  ['plane', 'Cut a section and pick clays', ''],
+  ['build', 'Print the build sheet', ''],
+];
+for (const list of ['#welcome-steps', '#help-steps']) {
+  $(list).replaceChildren(...STEPS.map(([ic, t, more], i) => {
+    const li = el('li', {}, [el('span', { class: 'k', text: String(i + 1) })]);
+    li.insertAdjacentHTML('beforeend', icon(ic));
+    li.append(el('span', { class: 't' }, [t, more ? el('span', { text: more }) : '']));
+    return li;
+  }));
+}
+
+const WELCOME_KEY = 'lamina.welcomed';
+const store = {
+  get(k) { try { return localStorage.getItem(k); } catch { return null; } },
+  set(k, v) { try { localStorage.setItem(k, v); } catch { /* Private browsing: show the card again next time. */ } },
+};
+let welcomeReturn = null;
+function showWelcome(on) {
+  $('#welcome').hidden = !on;
+  $('#app').inert = on;
+  if (on) {
+    welcomeReturn = document.activeElement;
+    $('#welcome-start').focus();
+  } else {
+    store.set(WELCOME_KEY, '1');
+    if (welcomeReturn && welcomeReturn.focus && document.contains(welcomeReturn)) welcomeReturn.focus({ preventScroll: true });
+  }
+}
+$('#welcome-close').addEventListener('click', () => showWelcome(false));
+$('#welcome').addEventListener('click', (e) => { if (e.target === $('#welcome')) showWelcome(false); });
+$('#welcome-start').addEventListener('click', () => {
+  showWelcome(false);
+  if (!(app.source && app.source.synthetic && app.source.synthetic.id === 'osteon')) loadSynthetic('osteon');
+  setMode('section');
+});
+$('#welcome-open').addEventListener('click', () => { showWelcome(false); $('#file-input').click(); });
+$('#welcome-today').addEventListener('click', () => { showWelcome(false); openToday(); });
+
+/* ---------- Panels: close buttons, and the other ways in ---------- */
+
+$$('.panel .x').forEach((b) => b.addEventListener('click', () => panels.close(true)));
+$('#open-own').addEventListener('click', () => { panels.close(false); $('#file-input').click(); });
 
 /* ---------- Keyboard ---------- */
 
-const editing = () => today.isOpen;
+const editing = () => today.isOpen || !$('#welcome').hidden;
 installShortcuts({
-  escape: () => { if (panels.isOpen) panels.close(true); else if (today.isOpen) today.close(); else cancelLoad(); },
+  escape: () => {
+    if (!$('#welcome').hidden) showWelcome(false);
+    else if (panels.isOpen) panels.close(true);
+    else if (today.isOpen) today.close();
+    else if (!$('#error-card').hidden) showError('');
+    else cancelLoad();
+  },
   mode: (e) => { if (!editing()) setMode(['section', 'cane', 'pattern'][+e.key - 1]); },
   offset: (e) => {
     if (editing() || !app.source || app.source.kind === 'image' || isTemplate()) return;
@@ -738,7 +950,7 @@ installShortcuts({
   export: () => { if (!editing()) panels.open('export', $('[data-panel="export"]')); },
   help: () => { if (!editing()) panels.toggle('help', $('[data-panel="help"]')); },
   today: () => openToday(),
-  flat: () => { if (!editing() && glOK && mode !== 'pattern') { flatOn = !flatOn; refreshView(true); } },
+  flat: () => { if (!editing() && mode !== 'pattern' && !(mode === 'section' && isTemplate())) setFlat(!flatOn); },
   frame: () => { if (!editing() && glOK && !usingFlat()) stage.frame(true); },
 });
 
@@ -776,10 +988,11 @@ setMode(still || 'cane');
 const start = query.get('specimen');
 if (getTemplate(query.get('template'))) loadTemplate(query.get('template'));
 else loadSynthetic(SPECIMENS.some((s) => s.id === start) ? start : 'osteon');
+if (!still && !store.get(WELCOME_KEY)) showWelcome(true);
 
 if ('serviceWorker' in navigator && location.protocol === 'https:') {
   navigator.serviceWorker.register('sw.js').catch(() => {});
 }
 
 // Exposed for automated checks and the browser console.
-window.lamina = { app, setMode, loadSynthetic, today, panels, stage, modes, get mode() { return mode; }, setFlat: (on) => { flatOn = on; refreshView(true); } };
+window.lamina = { app, setMode, loadSynthetic, loadTemplate, today, panels, stage, modes, get mode() { return mode; }, setFlat, showWelcome };

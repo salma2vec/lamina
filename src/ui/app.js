@@ -103,6 +103,12 @@ export class App {
     return s.kind === 'image' ? 'px' : 'vox';
   }
 
+  /** Size of one step across the slice thickness in mm, or 0 when the voxel size is unknown. */
+  get voxelMm() {
+    const s = this.source;
+    return s && s.kind === 'volume' && s.unitKnown ? Math.min(...s.volume.spacing) : 0;
+  }
+
   /** Reference size for crop zoom (largest source dimension). */
   get ref() { return this.source ? this.source.ref : 1; }
 

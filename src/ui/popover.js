@@ -79,20 +79,24 @@ export class Panels {
     const br = bar.getBoundingClientRect();
     const pw = p.offsetWidth, ph = p.offsetHeight;
     const vw = window.innerWidth, vh = window.innerHeight;
-    let x, y;
-    if (bar.classList.contains('right') || bar.classList.contains('corner')) {
+    let x, y, dx = '0px';
+    if (bar.classList.contains('right')) {
       x = br.left - GAP - pw;
       y = r.top - 4;
+      dx = '8px';
     } else if (bar.classList.contains('left')) {
       x = br.right + GAP;
       y = r.top - 4;
+      dx = '-8px';
     } else if (bar.classList.contains('bottom') || a.closest('.bottom')) {
       x = r.left + r.width / 2 - pw / 2;
       y = br.top - GAP - ph;
     } else {
       x = r.left;
       y = r.bottom + GAP;
+      dx = '-8px';
     }
+    p.style.setProperty('--dx', dx);
     x = Math.max(GAP, Math.min(vw - pw - GAP, x));
     y = Math.max(GAP, Math.min(vh - ph - GAP, y));
     p.style.left = `${Math.round(x)}px`;
@@ -101,18 +105,20 @@ export class Panels {
 }
 
 /**
- * Hover tooltips for elements with data-tip (and an optional data-key-hint).
+ * Tooltips for elements with data-tip: the name, then the shortcut in
+ * parentheses (data-key-hint). They show on hover after 400 ms, and on a
+ * long press on touch screens, where the press does not also click.
  * @param {HTMLElement} tip the tooltip element
  */
 export function installTips(tip) {
-  let timer = 0, current = null;
+  let timer = 0, current = null, pressed = null, swallow = false;
   const hide = () => { clearTimeout(timer); tip.hidden = true; current = null; };
   const show = (t) => {
     tip.replaceChildren(t.dataset.tip);
     if (t.dataset.keyHint) {
-      const k = document.createElement('kbd');
-      k.textContent = t.dataset.keyHint;
-      if (t.dataset.keyHint.length > 2) { k.style.border = '0'; k.style.padding = '0'; }
+      const k = document.createElement('span');
+      k.className = 'k';
+      k.textContent = `(${t.dataset.keyHint})`;
       tip.append(k);
     }
     tip.hidden = false;
@@ -122,18 +128,43 @@ export function installTips(tip) {
     let x, y;
     if (bar && bar.classList.contains('left')) { x = r.right + 10; y = r.top + r.height / 2 - th / 2; }
     else if (bar) { x = r.left - 10 - tw; y = r.top + r.height / 2 - th / 2; }
-    else { x = r.left + r.width / 2 - tw / 2; y = r.top - th - 8; }
+    else if (t.closest('.bottom')) { x = r.left + r.width / 2 - tw / 2; y = r.top - th - 8; }
+    else { x = r.left; y = r.bottom + 8; }
     tip.style.left = `${Math.round(Math.max(4, Math.min(window.innerWidth - tw - 4, x)))}px`;
-    tip.style.top = `${Math.round(Math.max(4, y))}px`;
+    tip.style.top = `${Math.round(Math.max(4, Math.min(window.innerHeight - th - 4, y)))}px`;
   };
+  const target = (e) => e.target.closest && e.target.closest('[data-tip]');
   document.addEventListener('pointerover', (e) => {
-    const t = e.target.closest && e.target.closest('[data-tip]');
+    if (e.pointerType === 'touch') return;
+    const t = target(e);
     if (t === current) return;
     hide();
-    if (!t || e.pointerType === 'touch' || t.getAttribute('aria-expanded') === 'true') return;
+    if (!t || t.getAttribute('aria-expanded') === 'true') return;
     current = t;
-    timer = setTimeout(() => show(t), 380);
+    timer = setTimeout(() => show(t), 400);
   });
-  document.addEventListener('pointerdown', hide, true);
+  document.addEventListener('pointerdown', (e) => {
+    hide();
+    if (e.pointerType !== 'touch') return;
+    const t = target(e);
+    if (!t) return;
+    pressed = t;
+    timer = setTimeout(() => { swallow = true; show(t); }, 500);
+  }, true);
+  const release = () => {
+    clearTimeout(timer);
+    if (swallow) setTimeout(hide, 1200);
+    pressed = null;
+  };
+  document.addEventListener('pointerup', release, true);
+  document.addEventListener('pointercancel', release, true);
+  // The click that ends a long press only showed the tooltip.
+  document.addEventListener('click', (e) => {
+    if (!swallow) return;
+    swallow = false;
+    e.preventDefault();
+    e.stopPropagation();
+  }, true);
   document.addEventListener('keydown', hide, true);
+  document.addEventListener('contextmenu', (e) => { if (pressed) e.preventDefault(); });
 }

@@ -202,17 +202,17 @@ export function renderChips(root, app, on) {
   const total = counts.reduce((a, b) => a + b, 0) || 1;
   // A template has a fixed number of clays.
   const fixed = app.source && app.source.kind === 'template';
-  const minus = el('button', { class: 'step', title: 'Fewer clays ([)', 'aria-label': 'Fewer clays', disabled: p.levels <= 2 });
+  const minus = el('button', { class: 'step', 'data-tip': 'Fewer clays', 'data-key-hint': '[', 'aria-label': 'Fewer clays', disabled: p.levels <= 2 });
   minus.innerHTML = icon('minus');
   minus.addEventListener('click', () => on.step(-1));
-  const plus = el('button', { class: 'step', title: 'More clays (])', 'aria-label': 'More clays', disabled: p.levels >= 6 });
+  const plus = el('button', { class: 'step', 'data-tip': 'More clays', 'data-key-hint': ']', 'aria-label': 'More clays', disabled: p.levels >= 6 });
   plus.innerHTML = icon('plus');
   plus.addEventListener('click', () => on.step(1));
   const chips = [];
   for (let l = 0; l < p.levels; l++) {
     const s = sw[p.mapping[l]] || sw[0];
     const label = `${s.name}, ${fx(((counts[l] || 0) / total) * 100, 1)}%`;
-    const b = el('button', { class: 'chip-btn', title: label, 'aria-label': `${label}. Open clays.` }, [chip(s.colour)]);
+    const b = el('button', { class: 'chip-btn', 'data-tip': label, 'aria-label': `${label}. Open clays.` }, [chip(s.colour)]);
     b.addEventListener('click', () => on.open(root));
     chips.push(b);
   }
