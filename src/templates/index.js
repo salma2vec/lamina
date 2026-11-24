@@ -11,17 +11,22 @@
  *     { labels: Uint8Array(G*G) with 255 outside the outline, levels, assembly: {parts, steps} }
  *   assembly.parts: [{name, clay: index|null, qty?, size}]   clay null means mixed clays
  *   assembly.steps: [string]
+ *   seams?: true               show the seam layer when the template is opened
  *
+ * Parameter types: 'range' (number), 'choice' (one of options) and 'layers'
+ * (a list of {clay, t}: a clay index and a thickness in mm; `clays` is the
+ * number of clays to choose from, `maxItems` the longest list).
  * ctx may also carry length (mm), density (g/cm^3) and waste (percent) for
  * parts that list masses.
  */
 import { ammonite } from './ammonite.js';
 import { nerinea } from './nerinea.js';
 import { osteon } from './osteon.js';
+import { bandedIron } from './banded-iron.js';
 
 export { defaultValues, cleanValues } from './common.js';
 
-export const TEMPLATES = [ammonite, nerinea, osteon];
+export const TEMPLATES = [ammonite, nerinea, osteon, bandedIron];
 
 /** @param {string} id */
 export function getTemplate(id) {

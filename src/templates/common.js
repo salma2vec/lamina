@@ -58,8 +58,25 @@ export function hash01(a, b) {
 /** Default values for a template's parameter list. */
 export function defaultValues(template) {
   const v = {};
-  for (const p of template.params) v[p.key] = p.default;
+  for (const p of template.params) v[p.key] = p.type === 'layers' ? p.default.map((l) => ({ ...l })) : p.default;
   return v;
+}
+
+/**
+ * Check a layer list: [{clay, t}] with clay an index into the template's
+ * clays and t a thickness within the parameter's range.
+ * Falls back to the default when the list is empty or not a list.
+ */
+function cleanLayers(p, x) {
+  if (!Array.isArray(x)) return p.default.map((l) => ({ ...l }));
+  const out = [];
+  for (const l of x.slice(0, p.maxItems ?? 12)) {
+    if (!l || typeof l !== 'object') continue;
+    const clay = Number.isInteger(l.clay) && l.clay >= 0 && l.clay < p.clays ? l.clay : 0;
+    const t = typeof l.t === 'number' && Number.isFinite(l.t) ? Math.min(p.max, Math.max(p.min, l.t)) : p.min;
+    out.push({ clay, t });
+  }
+  return out.length ? out : p.default.map((l) => ({ ...l }));
 }
 
 /** Clamp a value set to a template's parameter ranges and choices. */
@@ -68,6 +85,7 @@ export function cleanValues(template, values = {}) {
   for (const p of template.params) {
     const x = values[p.key];
     if (p.type === 'choice') v[p.key] = p.options.some((o) => o.id === x) ? x : p.default;
+    else if (p.type === 'layers') v[p.key] = cleanLayers(p, x);
     else v[p.key] = typeof x === 'number' && Number.isFinite(x) ? Math.min(p.max, Math.max(p.min, x)) : p.default;
   }
   return v;
