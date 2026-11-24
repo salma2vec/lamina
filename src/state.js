@@ -19,10 +19,12 @@ export function defaultParams() {
     // shrinkLimit: largest shrinkage difference between clays before the sheet warns, percentage points.
     cane: { size: 60, length: 150, target: 20, density: 1.9, waste: 10, minReduced: 1, shrinkLimit: 1.5 },
     pattern: { layout: 'mirror', alternate: 'none', stretch: 1, stretchAngle: 0, tile: 0.26, gap: 0, jitter: false, preview: 'slab' },
+    // Seams between clays: 'all' boundaries or a list of pair keys like "2|3"; coil is the raised coil width in mm, 0 for none.
+    seams: { show: false, pairs: 'all', coil: 0 },
   };
 }
 
-const KEYS = ['plane', 'slab', 'levels', 'thresholds', 'mapping', 'clean', 'outline', 'palette', 'cane', 'pattern'];
+const KEYS = ['plane', 'slab', 'levels', 'thresholds', 'mapping', 'clean', 'outline', 'palette', 'cane', 'pattern', 'seams'];
 
 /**
  * Serialise parameters and a source reference to a session object.
@@ -97,6 +99,14 @@ export function fromSession(obj) {
     }
   }
   p.cane.shrinkLimit = num(p.cane.shrinkLimit, SHRINK_LIMIT.min, SHRINK_LIMIT.max, SHRINK_LIMIT.default);
+  const nClays = p.palette.swatches.length;
+  const se = pick('seams');
+  const pairOk = (k) => typeof k === 'string' && /^\d\|\d$/.test(k) && +k[0] < +k[2] && +k[2] < nClays;
+  p.seams = {
+    show: se.show === true,
+    pairs: Array.isArray(se.pairs) ? [...new Set(se.pairs.filter(pairOk))] : 'all',
+    coil: num(se.coil, 0, 10, 0),
+  };
   const s = obj.source && typeof obj.source === 'object' ? { ...obj.source } : null;
   if (s && !(typeof s.scale === 'number' && s.scale > 0 && Number.isFinite(s.scale))) delete s.scale;
   if (s && s.kind === 'template') {

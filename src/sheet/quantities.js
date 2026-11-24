@@ -108,3 +108,55 @@ export function computeSheet(p) {
   };
 }
 
+/**
+ * Seam lengths and the optional raised seam coil.
+ * Lengths are per slice face. "Build" is at cane size, "reduced" after
+ * reduction (the face you work on at leather-hard), "fired" after firing.
+ * Per pattern area assumes slices laid edge to edge with no gaps.
+ * @param {Object} p
+ * @param {{a:number, b:number, length:number}[]} p.lines seam lines, length in grid pixels
+ * @param {{name:string, shrinkage:number, bar?:Object}[]} p.swatches
+ * @param {number} p.grid grid pixels across the cane size
+ * @param {number} p.size cane size at build, mm
+ * @param {number} p.target reduced size, mm
+ * @param {number} p.sliceArea cross-section area at build, mm^2
+ * @param {number} [p.coil] raised coil diameter, mm; 0 for none
+ * @param {number} [p.density] g/cm^3
+ * @param {number} [p.waste] percent
+ */
+export function seamSheet(p) {
+  const ratio = reductionRatio(p.size, p.target);
+  const mmPerPx = p.size / p.grid;
+  const byPair = new Map();
+  for (const l of p.lines) {
+    const k = `${l.a}|${l.b}`;
+    byPair.set(k, (byPair.get(k) || 0) + l.length * mmPerPx);
+  }
+  const pairs = [...byPair.entries()].map(([k, build]) => {
+    const [a, b] = k.split('|').map(Number);
+    const s = (shrinkageOf(p.swatches[a]) + shrinkageOf(p.swatches[b])) / 2;
+    const reduced = build / ratio;
+    return { a, b, names: [p.swatches[a].name, p.swatches[b].name], build, reduced, fired: firedSize(reduced, s), shrinkage: s };
+  }).sort((x, y) => y.build - x.build);
+  const sum = (f) => pairs.reduce((t, q) => t + q[f], 0);
+  const build = sum('build'), reduced = sum('reduced'), fired = sum('fired');
+  // Fired slice area with the mean shrinkage of the seam clays.
+  const sMean = build > 0 ? pairs.reduce((t, q) => t + q.shrinkage * q.build, 0) / build : 0;
+  const reducedArea = p.sliceArea / (ratio * ratio);
+  const firedArea = reducedArea * (1 - sMean / 100) ** 2;
+  const PER = 10000; // 100 cm^2 in mm^2
+  const out = {
+    pairs, build, reduced, fired,
+    perAreaReduced: reducedArea > 0 ? (reduced / reducedArea) * PER : 0,
+    perAreaFired: firedArea > 0 ? (fired / firedArea) * PER : 0,
+    coil: null,
+  };
+  const w = p.coil || 0;
+  if (w > 0) {
+    // The coil goes on at leather-hard, so its length is the reduced seam length.
+    const area = (Math.PI * w * w) / 4;
+    const grams = (L) => clayMass(area, L, p.density ?? 1.9, p.waste ?? 10);
+    out.coil = { width: w, length: reduced, grams: grams(reduced), perAreaLength: out.perAreaReduced, perAreaGrams: grams(out.perAreaReduced) };
+  }
+  return out;
+}

@@ -1,4 +1,4 @@
-/** Shared test fixtures: generated meshes. */
+/** Shared test fixtures: generated meshes and label grids. */
 
 /** Axis-aligned cube centred at the origin, as a triangle soup. */
 export function cubeSoup(s = 2) {
@@ -95,3 +95,10 @@ export function writeTIFF(pages, w, h, bits = 16, littleEndian = true, meta = {}
   });
   return buf;
 }
+
+/** G x G label grid filled by f(x, y) at pixel centres. */
+export const grid = (G, f) => {
+  const g = new Uint8Array(G * G);
+  for (let y = 0; y < G; y++) for (let x = 0; x < G; x++) g[y * G + x] = f(x + 0.5, y + 0.5);
+  return g;
+};
