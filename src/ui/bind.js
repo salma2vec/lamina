@@ -6,9 +6,11 @@ import { $$, getPath, setPath, fx } from './dom.js';
  * @param {number} v
  * @param {string} unit
  * @param {string} lenUnit unit of source lengths
+ * @param {number} [voxelMm] size of one voxel step in mm, when known; slice thickness is shown in mm then
  */
-export function formatOut(v, unit, lenUnit) {
+export function formatOut(v, unit, lenUnit, voxelMm = 0) {
   switch (unit) {
+    case 'slab': return voxelMm > 0 ? `${fx(v * voxelMm, v * voxelMm < 10 ? 2 : 1)} mm` : `${v} vox`;
     case 'len': return `${fx(v, 1)} ${lenUnit}`;
     case 'deg': return `${fx(v, 1)}°`;
     case 'vox': return `${v} vox`;
@@ -54,7 +56,7 @@ export function bindControls(app, root = document) {
   }
   const syncOutputs = () => {
     for (const o of $$('output[data-out]', root)) {
-      o.textContent = formatOut(getPath(app.params, o.dataset.out), o.dataset.unit, app.unit);
+      o.textContent = formatOut(getPath(app.params, o.dataset.out), o.dataset.unit, app.unit, app.voxelMm);
     }
   };
   return function sync() {
