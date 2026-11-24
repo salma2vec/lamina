@@ -168,7 +168,7 @@ export class Stage {
       this.invalidate();
       return;
     }
-    this.anim = { t0: performance.now(), dur: 380, p0: this.camera.position.clone(), p1: pos, q0: this.controls.target.clone(), q1: b.center.clone() };
+    this.anim = { t0: performance.now(), dur: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 1 : 400, p0: this.camera.position.clone(), p1: pos, q0: this.controls.target.clone(), q1: b.center.clone() };
   }
 
   stepAnim(t) {
