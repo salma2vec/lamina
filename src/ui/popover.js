@@ -119,7 +119,7 @@ export function installTips(tip) {
       const k = document.createElement('span');
       k.className = 'k';
       k.textContent = `(${t.dataset.keyHint})`;
-      tip.append(k);
+      tip.append(' ', k);
     }
     tip.hidden = false;
     const r = t.getBoundingClientRect();

@@ -41,7 +41,7 @@ tests/                node --test suites and fixture writers
 docs/                 Data, ceramics and template guides, README images
 ```
 
-Modules under `src/io`, `src/geom`, `src/volume`, `src/cane`, `src/pattern`, `src/sheet`, `src/templates`, `src/state.js` and `src/daily.js` must stay free of DOM access, so they run in Node and in workers. Browser-only code lives in `src/ui`, `src/main.js` and `src/io/images.js`.
+Modules under `src/io`, `src/geom`, `src/volume`, `src/cane`, `src/pattern`, `src/sheet`, `src/templates`, `src/state.js`, `src/daily.js`, `src/practice.js` and `src/ui/tools.js` must stay free of DOM access, so they run in Node and in workers. Browser-only code lives in `src/ui`, `src/main.js` and `src/io/images.js`.
 
 ### The pipeline
 
