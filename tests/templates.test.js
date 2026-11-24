@@ -30,7 +30,7 @@ for (const t of TEMPLATES) {
     assert.deepEqual(a.labels, b.labels);
   });
 
-  test(`${t.id}: a thicker wall sheet gives more wall clay`, () => {
+  if (t.params.some((p) => p.key === 'wall')) test(`${t.id}: a thicker wall sheet gives more wall clay`, () => {
     const key = 'wall';
     const v = defaultValues(t);
     const thin = t.generate({ ...v, [key]: 0.8 }, ctxFor(t));

@@ -11,13 +11,17 @@
  *     { labels: Uint8Array(G*G) with 255 outside the outline, levels, assembly: {parts, steps} }
  *   assembly.parts: [{name, clay: index|null, qty?, size}]   clay null means mixed clays
  *   assembly.steps: [string]
+ *
+ * ctx may also carry length (mm), density (g/cm^3) and waste (percent) for
+ * parts that list masses.
  */
 import { ammonite } from './ammonite.js';
 import { nerinea } from './nerinea.js';
+import { osteon } from './osteon.js';
 
 export { defaultValues, cleanValues } from './common.js';
 
-export const TEMPLATES = [ammonite, nerinea];
+export const TEMPLATES = [ammonite, nerinea, osteon];
 
 /** @param {string} id */
 export function getTemplate(id) {
