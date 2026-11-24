@@ -62,6 +62,7 @@ export function pickTemplateStudy(seed, templates) {
   const values = {};
   for (const q of t.params) {
     if (q.type === 'choice') values[q.key] = q.options[Math.floor(r() * q.options.length)].id;
+    else if (q.type === 'layers') values[q.key] = q.default.map((l) => ({ ...l }));
     else {
       const span = (q.max - q.min) * 0.3;
       const v = Math.min(q.max, Math.max(q.min, q.default + (r() * 2 - 1) * span));

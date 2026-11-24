@@ -105,6 +105,7 @@ test('template studies stay on each parameter\'s grid and options', () => {
     for (const q of t.params) {
       const v = s.values[q.key];
       if (q.type === 'choice') assert.ok(q.options.some((o) => o.id === v));
+      else if (q.type === 'layers') assert.deepEqual(v, q.default);
       else {
         assert.ok(v >= q.min - 1e-9 && v <= q.max + 1e-9, `${q.key} ${v}`);
         assert.ok(Math.abs(v - q.default) <= (q.max - q.min) * 0.3 + q.step, `${q.key} strays from its default`);
