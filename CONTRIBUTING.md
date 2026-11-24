@@ -23,6 +23,7 @@ sw.js                 Offline cache (HTTPS only)
 src/main.js           Builds the interface and wires events
 src/state.js          Default parameters, session save and load
 src/daily.js          Date-seeded study selection for Today
+src/practice.js       The practice timer (no DOM)
 src/io/               File parsers: stl, ply, obj, nrrd, tiff, images, detect
 src/geom/             Plane frames, box sections, mesh welding, mesh sections, polygon fill
 src/volume/           Volume container and downsampling, resampling, isosurface, synthetic volumes
@@ -30,7 +31,8 @@ src/cane/             Quantise, clean-up (morph), outlines, crop, palette, rende
 src/pattern/tile.js   Tile layouts
 src/sheet/            Build-sheet arithmetic, 1:1 SVG, printable sheet
 src/templates/        Constructed cane templates (see docs/TEMPLATES.md)
-src/ui/               App state and pipeline, panels, flat views, loader, exports, Today
+src/ui/               App state and pipeline, panels, flat views, loader, exports, Today;
+                      tools.js lists each step's tools and has no DOM
 src/ui/gl/            The 3D viewport: stage, clay material, contact shadow, and the
                       Section, Cane and Pattern scenes
 workers/              Volume and mesh decoding, isosurfaces, synthetic volume generation
@@ -63,13 +65,16 @@ The flat views (`src/ui/flat.js`) show the section or the cane front-on with a s
 
 The object is the subject. The viewport fills the screen; tools sit in thin toolbars at the edges and open one small panel at a time.
 
-- Studio background: deep warm grey, `#121110` at the edges to `#252321` at the centre, drawn in the WebGL scene. Panels `#232120` at 96 % opacity with a hairline border `rgba(255,255,255,.08)`. Text `#e9e5dc`; secondary text `#b3ada2`; quiet text `#948e83`, which still passes AA on panels.
+- Studio background: deep warm grey, `#121110` at the edges to `#252321` at the centre, drawn in the WebGL scene. Panels `#232120` at 96 % opacity with a hairline border `rgba(255,255,255,.08)`. Text `#ece8df`; secondary text `#b6b0a5`; quiet text `#969085`, which still passes AA on panels.
 - One accent, sang-de-boeuf: `#87292a` for active buttons and tabs, `#c4574a` for the cutting plane, the offset thumb and warning marks. Do not use it for decoration.
-- Serif (`"Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif`) for the specimen caption and panel titles. System sans at 12–13 px for controls. Monospace with tabular figures for every number and measurement.
-- Icons are hairline SVG drawings on a 20 px grid with a 1.25 px stroke (`src/ui/icons.js`). No icon fonts, no emojis.
+- One typeface: the system sans-serif stack (`-apple-system, system-ui, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif`). Body 13.5 px, field labels 13 px, headings weight 500, bold only for emphasis. Monospace with tabular figures only for numbers and measurements.
+- Icons are hairline SVG drawings on a 20 px grid with a 1.25 px stroke (`src/ui/icons.js`), each with its name under it in the toolbar. No icon fonts, no emojis.
+- Spacing comes in steps of 4 and 8 px. Controls are 30 px tall. Every control has a hover, a pressed and a focus state; focus rings use the accent.
 - No gradients as decoration, no blur behind panels, no drop shadows on panels. The soft light falloff and contact shadows belong to the 3D scene.
-- Few words on screen. Labels are one or two words. Explanations go in tooltips (`title`, or `data-tip` on toolbar buttons) and in the Help panel.
-- One panel at a time. A panel opens beside the button that opened it and closes on a tap outside or Esc. On phones it becomes a bottom sheet.
+- Few words on screen. Labels are one or two words, in sentence case, with a colon above the control ("Slice thickness:"). Each panel has a title and one line saying what it is for. Explanations go in tooltips (`data-tip`, with the shortcut in `data-key-hint`, shown as "Today (t)") and in the Help panel.
+- Only what acts on the current view is on screen. The right toolbar shows the tools of the current step (`src/ui/tools.js`); the control changed most in that step sits on the left edge.
+- One panel at a time. A panel opens beside the button that opened it and closes on a tap outside, its × or Esc. On phones it becomes a bottom sheet.
+- Motion is short and quiet: panels fade in over 140 ms, the scene crossfades between steps over 200 ms, the camera eases over 400 ms. With reduced motion there is none.
 - The print sheet stays white, at 1:1, with the 100 mm ruler.
 - Colours come from the CSS variables in `styles/app.css`. Canvas code reads them with `cssVar()`.
 
@@ -77,14 +82,16 @@ The object is the subject. The viewport fills the screen; tools sit in thin tool
 
 | Area | Holds |
 | --- | --- |
-| Left toolbar | Open, Study volumes, Cane templates, Today, Export, Help |
-| Right toolbar | Template (when a template is open), Plane, Clays, Shape, Clean-up, Pattern, Build sheet; the flat view toggle above it |
-| Right edge | Plane offset, in Section |
-| Bottom | Clay chips in Cane and Pattern; the Section · Cane · Pattern control |
-| Top left | Specimen caption; click it for source details and the voxel or pixel size |
-| Bottom left | Loading progress, errors and notes, with Cancel |
+| Left toolbar | Open, Fossils, Templates, Today, Export, Help |
+| Right toolbar | The tools of the current step: Section has Plane and Surface; Cane has Clays, Shape, Clean-up and Build; Pattern has Pattern, Clays and Build. A template has Template, Shape and Build (and Pattern in Pattern). |
+| Left edge | The control changed most: plane offset in Section, minimum feature (or the template's first measurement) in Cane, tile size in Pattern |
+| Bottom | Clay chips in Cane and Pattern; the steps 1 Section, 2 Cane, 3 Pattern; 3D or Flat (Slab or Bowl in Pattern) |
+| Top left | The caption (click for source details and the voxel or pixel size) and Change; loading progress with Cancel, notes and error cards under it |
+| Centre, first visit | The welcome card. It is shown once and remembered in `localStorage` under `lamina.welcomed`. |
 
-Keys are handled in `src/ui/shortcuts.js` and listed in the Help panel (`index.html`). If you change a key, change the Help panel and the README table too.
+Keys are handled in `src/ui/shortcuts.js` and listed in the Help panel (`index.html`). If you change a key, change the Help panel, the tooltips and the README table too. The Help panel's "What's new" follows CHANGELOG.md; add a line to both.
+
+Today's practice (`src/ui/today.js`) uses `src/practice.js` for its timer and `pickStudy` / `pickTemplateStudy` in `src/daily.js` for its sections. The first section of a day is the same for everyone for a given choice of source and plane.
 
 `?still=section|cane|pattern` hides the interface for a still image. Add `&specimen=<id>` or `&template=<id>` to choose the subject. README images are captured from the live app at 1440 × 900.
 
