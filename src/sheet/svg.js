@@ -8,6 +8,9 @@ export const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', 
 
 const f2 = (v) => (Math.round(v * 100) / 100).toString();
 
+/** Seam line colour: bronze. */
+export const SEAM_INK = '#9a6b2f';
+
 /** Ruler length in mm. */
 export const RULER = 100;
 
@@ -46,6 +49,7 @@ function rulerSVG(x, y, ink) {
  * @param {boolean} [p.standalone] include XML prolog
  * @param {boolean} [p.key] draw the clay key (default true)
  * @param {boolean} [p.compact] for the printed sheet: small margins and no title, since the page has both
+ * @param {{pts:number[], closed:boolean}[]} [p.seams] seam lines in grid pixels, drawn on their own layer
  * @returns {{svg:string, width:number, height:number}}
  */
 export function caneSVG(p) {
@@ -70,9 +74,9 @@ export function caneSVG(p) {
   const ink = '#1b1a18';
   const parts = [];
   parts.push(`<defs><clipPath id="cane-clip"><path d="${polyD}"/></clipPath></defs>`);
-  if (!p.compact) parts.push(`<text x="${f2(m)}" y="${f2(m + 3)}" font-family="Georgia, serif" font-size="4.2" fill="${ink}">${esc(p.title || 'Cane cross-section')}</text>`);
+  if (!p.compact) parts.push(`<text x="${f2(m)}" y="${f2(m + 3)}" font-family="Helvetica, Arial, sans-serif" font-weight="500" font-size="4.2" fill="${ink}">${esc(p.title || 'Cane cross-section')}</text>`);
   parts.push(`<text x="${f2(m)}" y="${f2(p.compact ? m + 2.6 : m + 7)}" font-family="Helvetica, Arial, sans-serif" font-size="2.6" fill="${ink}">Scale 1:1. Print at 100%. Dimensions in mm, wet, at build.</text>`);
-  parts.push(`<g clip-path="url(#cane-clip)">`);
+  parts.push(`<g id="clays" inkscape:groupmode="layer" inkscape:label="Clays" clip-path="url(#cane-clip)">`);
   parts.push(`<path d="${polyD}" fill="${p.colours[dominant] || '#ccc'}"/>`);
   for (let l = 0; l < p.levels; l++) {
     if (l === dominant || !counts[l]) continue;
@@ -87,6 +91,14 @@ export function caneSVG(p) {
     parts.push(`<path d="${d}" fill="${p.colours[l]}" fill-rule="evenodd" data-level="${l}"/>`);
   }
   parts.push('</g>');
+  if (p.seams && p.seams.length) {
+    const d = p.seams.map((l) => {
+      let out = '';
+      for (let i = 0; i < l.pts.length; i += 2) out += (i ? 'L' : 'M') + f2(gx + l.pts[i] * k) + ' ' + f2(gy + l.pts[i + 1] * k);
+      return out + (l.closed ? 'Z' : '');
+    }).join('');
+    parts.push(`<g id="seams" inkscape:groupmode="layer" inkscape:label="Seams"><path d="${d}" fill="none" stroke="${SEAM_INK}" stroke-width="0.5" stroke-linecap="round" stroke-linejoin="round"/></g>`);
+  }
   parts.push(`<path id="cane-outline" d="${polyD}" fill="none" stroke="${ink}" stroke-width="0.2"/>`);
   // Width dimension line.
   let y = caneTop + caneH + 6;
@@ -108,10 +120,53 @@ export function caneSVG(p) {
   clays.forEach((c) => {
     parts.push(`<rect x="${f2(m)}" y="${f2(y)}" width="6" height="6" fill="${c.colour}" stroke="${ink}" stroke-width="0.15"/>`);
     parts.push(`<text x="${f2(m + 9)}" y="${f2(y + 4.2)}" font-family="Helvetica, Arial, sans-serif" font-size="3" fill="${ink}">${esc(c.name)}</text>`);
-    parts.push(`<text x="${f2(pageW - m)}" y="${f2(y + 4.2)}" text-anchor="end" font-family="Menlo, monospace" font-size="3" fill="${ink}">${(c.fraction * 100).toFixed(1)}%  ${c.mass.toFixed(0)} g  ${c.shrinkage}% shrink</text>`);
+    parts.push(`<text x="${f2(pageW - m)}" y="${f2(y + 4.2)}" text-anchor="end" font-family="Menlo, monospace" font-size="3" fill="${ink}">${(c.fraction * 100).toFixed(1)}%  ${c.mass.toFixed(0)} g  ${c.shrinkage}% shrink${c.measured ? ' (measured)' : ''}</text>`);
     y += 8;
   });
   const pageH = y + m - (clays.length ? 2 : 0);
-  const svg = `${p.standalone ? '<?xml version="1.0" encoding="UTF-8"?>\n' : ''}<svg xmlns="http://www.w3.org/2000/svg" width="${f2(pageW)}mm" height="${f2(pageH)}mm" viewBox="0 0 ${f2(pageW)} ${f2(pageH)}">\n<rect width="100%" height="100%" fill="#ffffff"/>\n${parts.join('\n')}\n</svg>\n`;
+  const svg = `${p.standalone ? '<?xml version="1.0" encoding="UTF-8"?>\n' : ''}<svg xmlns="http://www.w3.org/2000/svg" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" width="${f2(pageW)}mm" height="${f2(pageH)}mm" viewBox="0 0 ${f2(pageW)} ${f2(pageH)}">\n<rect width="100%" height="100%" fill="#ffffff"/>\n${parts.join('\n')}\n</svg>\n`;
   return { svg, width: pageW, height: pageH };
+}
+
+/**
+ * Finish map for the build sheet: each region filled with an approximate
+ * preview of its finish, raw regions to wax hatched. Drawn at a fixed width,
+ * not to scale.
+ * @param {Object} p
+ * @param {Uint8Array} p.code finish * 8 + clay per pixel, 255 outside
+ * @param {Uint8Array} p.wax 1 where a raw region needs wax
+ * @param {number} p.G
+ * @param {string} p.shape
+ * @param {number} p.aspect
+ * @param {(code:number) => string} p.fill preview colour for a code
+ * @param {number} [p.width] drawing width in mm
+ * @returns {string} SVG markup
+ */
+export function finishMapSVG(p) {
+  const W = p.width || 60, G = p.G, k = W / G;
+  const hFrac = outlineHeight(p.shape, p.aspect);
+  const H = W * hFrac, top = (W - H) / 2;
+  const poly = outlinePolygon(p.shape, p.aspect).map(([x, y]) => [W / 2 + x * W, W / 2 - y * W - top]);
+  const polyD = 'M' + poly.map(([x, y]) => `${f2(x)} ${f2(y)}`).join(' L') + ' Z';
+  const values = [...new Set(p.code)].filter((v) => v !== 255);
+  const parts = [`<defs><clipPath id="fm-clip"><path d="${polyD}"/></clipPath>` +
+    '<pattern id="fm-wax" width="1.6" height="1.6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0V1.6" stroke="#1b1a18" stroke-width="0.25"/></pattern></defs>'];
+  parts.push('<g clip-path="url(#fm-clip)">');
+  const path = (field, tol) => traceContours(field, G, G, 0.5).map((loop) => {
+    const s = simplifyLoop(loop, tol);
+    let out = '';
+    for (let i = 0; i < s.length; i += 2) out += (i ? 'L' : 'M') + f2(s[i] * k) + ' ' + f2(s[i + 1] * k - top);
+    return out + 'Z';
+  }).join('');
+  // Largest region first as the ground, the rest on top.
+  const count = (v) => p.code.reduce((a, c) => a + (c === v ? 1 : 0), 0);
+  values.sort((a, b) => count(b) - count(a));
+  values.forEach((v, i) => {
+    if (i === 0) { parts.push(`<path d="${polyD}" fill="${p.fill(v)}"/>`); return; }
+    parts.push(`<path d="${path(levelField(p.code, G, G, v), 0.35)}" fill="${p.fill(v)}" fill-rule="evenodd"/>`);
+  });
+  if (p.wax && p.wax.some((x) => x)) parts.push(`<path d="${path(levelField(p.wax, G, G, 1), 0.35)}" fill="url(#fm-wax)" fill-rule="evenodd"/>`);
+  parts.push('</g>');
+  parts.push(`<path d="${polyD}" fill="none" stroke="#1b1a18" stroke-width="0.2"/>`);
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${f2(W)}mm" height="${f2(H)}mm" viewBox="0 0 ${f2(W)} ${f2(H)}">${parts.join('')}</svg>`;
 }
