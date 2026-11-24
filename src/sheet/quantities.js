@@ -1,5 +1,9 @@
 /** Build-sheet arithmetic: reduction, clay masses and shrinkage. */
 import { outlineArea } from '../cane/outline.js';
+import { shrinkageOf, isMeasured } from '../cane/palette.js';
+
+/** Default and allowed range of the shrinkage compatibility limit, percentage points. */
+export const SHRINK_LIMIT = { default: 1.5, min: 0.5, max: 3 };
 
 /** Linear reduction ratio from build size to reduced size. */
 export function reductionRatio(buildSize, reducedSize) {
@@ -27,10 +31,10 @@ export function firedSize(size, shrinkPct) {
  * @param {number[]} shrinkages percent values of the clays used
  * @param {number} [limit] percentage points
  */
-export function compatibility(shrinkages, limit = 1.5) {
-  if (shrinkages.length < 2) return { spread: 0, warn: false };
+export function compatibility(shrinkages, limit = SHRINK_LIMIT.default) {
+  if (shrinkages.length < 2) return { spread: 0, warn: false, limit };
   const spread = Math.max(...shrinkages) - Math.min(...shrinkages);
-  return { spread: Math.round(spread * 100) / 100, warn: spread > limit + 1e-9 };
+  return { spread: Math.round(spread * 100) / 100, warn: spread > limit + 1e-9, limit };
 }
 
 /**
@@ -38,7 +42,8 @@ export function compatibility(shrinkages, limit = 1.5) {
  * @param {Object} p
  * @param {number[]} p.counts pixel count per level inside the outline
  * @param {number[]} p.mapping swatch index per level
- * @param {{name:string, colour:string, shrinkage:number}[]} p.swatches
+ * @param {{name:string, colour:string, shrinkage:number, bar?:Object}[]} p.swatches
+ *   shrinkage is the typical value; a filled-in shrinkage bar replaces it
  * @param {string} p.shape
  * @param {number} p.aspect
  * @param {number} p.size cane size at build, mm
@@ -64,23 +69,25 @@ export function computeSheet(p) {
     const sw = p.swatches[si];
     const fraction = c / total;
     const a = fraction * area;
+    const shrinkage = shrinkageOf(sw);
     return {
       index: si,
       name: sw.name,
       colour: sw.colour,
-      shrinkage: sw.shrinkage,
+      shrinkage,
+      measured: isMeasured(sw),
       fraction,
       area: a,
       volume: (a * p.length) / 1000,
       mass: clayMass(a, p.length, p.density, p.waste),
-      fired: firedSize(p.target, sw.shrinkage),
+      fired: firedSize(p.target, shrinkage),
     };
   });
   const ratio = reductionRatio(p.size, p.target);
   const mmPerPx = p.size / p.grid;
   const smallestBuild = p.smallestPx != null ? p.smallestPx * mmPerPx : null;
   const smallestReduced = smallestBuild != null ? smallestBuild / ratio : null;
-  const compat = compatibility(clays.map((c) => c.shrinkage), p.shrinkLimit ?? 1.5);
+  const compat = compatibility(clays.map((c) => c.shrinkage), p.shrinkLimit ?? SHRINK_LIMIT.default);
   const fired = clays.map((c) => c.fired);
   const maxShrink = clays.length ? Math.max(...clays.map((c) => c.shrinkage)) : 0;
   return {
@@ -100,3 +107,4 @@ export function computeSheet(p) {
     compat,
   };
 }
+

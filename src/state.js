@@ -1,5 +1,6 @@
 /** Default parameters and session (de)serialisation. Pure; no DOM. */
 import { PRESETS } from './cane/palette.js';
+import { SHRINK_LIMIT } from './sheet/quantities.js';
 
 export const VERSION = '0.1.0';
 
@@ -15,7 +16,8 @@ export function defaultParams() {
     clean: { median: 1, openClose: 0, smooth: 1, minFeature: 3 },
     outline: { shape: 'circle', aspect: 0.6, rotation: 0, zoom: 1, ox: 0, oy: 0 },
     palette: { preset: 'sandalwood', swatches: structuredClone(PRESETS.sandalwood.swatches) },
-    cane: { size: 60, length: 150, target: 20, density: 1.9, waste: 10, minReduced: 1 },
+    // shrinkLimit: largest shrinkage difference between clays before the sheet warns, percentage points.
+    cane: { size: 60, length: 150, target: 20, density: 1.9, waste: 10, minReduced: 1, shrinkLimit: 1.5 },
     pattern: { layout: 'mirror', alternate: 'none', stretch: 1, stretchAngle: 0, tile: 0.26, gap: 0, jitter: false, preview: 'slab' },
   };
 }
@@ -78,6 +80,9 @@ export function fromSession(obj) {
         name: typeof s.name === 'string' ? s.name.slice(0, 40) : `Clay ${i + 1}`,
         colour: /^#[0-9a-f]{6}$/i.test(s.colour) ? s.colour : '#888888',
         shrinkage: num(s.shrinkage, 0, 30, 12),
+        ...(s.bar && typeof s.bar === 'object' ? { bar: { wet: num(s.bar.wet, 1, 1000, 100), fired: num(s.bar.fired, 0, 1000, 0) } } : {}),
+        ...(typeof s.white === 'boolean' ? { white: s.white } : {}),
+        ...(typeof s.chrome === 'boolean' ? { chrome: s.chrome } : {}),
       })),
     };
   }
@@ -91,6 +96,7 @@ export function fromSession(obj) {
       else if (typeof def === 'string') p[k][key] = typeof v === 'string' ? v : def;
     }
   }
+  p.cane.shrinkLimit = num(p.cane.shrinkLimit, SHRINK_LIMIT.min, SHRINK_LIMIT.max, SHRINK_LIMIT.default);
   const s = obj.source && typeof obj.source === 'object' ? { ...obj.source } : null;
   if (s && !(typeof s.scale === 'number' && s.scale > 0 && Number.isFinite(s.scale))) delete s.scale;
   if (s && s.kind === 'template') {
