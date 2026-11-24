@@ -1,6 +1,7 @@
 /** Default parameters and session (de)serialisation. Pure; no DOM. */
 import { PRESETS } from './cane/palette.js';
 import { SHRINK_LIMIT } from './sheet/quantities.js';
+import { FINISHES } from './sheet/finish.js';
 
 export const VERSION = '0.1.0';
 
@@ -21,10 +22,12 @@ export function defaultParams() {
     pattern: { layout: 'mirror', alternate: 'none', stretch: 1, stretchAngle: 0, tile: 0.26, gap: 0, jitter: false, preview: 'slab' },
     // Seams between clays: 'all' boundaries or a list of pair keys like "2|3"; coil is the raised coil width in mm, 0 for none.
     seams: { show: false, pairs: 'all', coil: 0 },
+    // Finish id per clay, and an optional painted mask (run-length text, see src/sheet/finish.js).
+    finish: { show: false, byClay: [], mask: '' },
   };
 }
 
-const KEYS = ['plane', 'slab', 'levels', 'thresholds', 'mapping', 'clean', 'outline', 'palette', 'cane', 'pattern', 'seams'];
+const KEYS = ['plane', 'slab', 'levels', 'thresholds', 'mapping', 'clean', 'outline', 'palette', 'cane', 'pattern', 'seams', 'finish'];
 
 /**
  * Serialise parameters and a source reference to a session object.
@@ -106,6 +109,15 @@ export function fromSession(obj) {
     show: se.show === true,
     pairs: Array.isArray(se.pairs) ? [...new Set(se.pairs.filter(pairOk))] : 'all',
     coil: num(se.coil, 0, 10, 0),
+  };
+  const fi = pick('finish');
+  const finishOk = (id) => FINISHES.some((f) => f.id === id && !f.disabled);
+  const by = Array.isArray(fi.byClay) ? fi.byClay : [];
+  p.finish = {
+    show: fi.show === true,
+    byClay: Array.from({ length: nClays }, (_, i) => (finishOk(by[i]) ? by[i] : 'raw')),
+    // Checked for size against the grid when it is used.
+    mask: typeof fi.mask === 'string' && fi.mask.length <= 2e6 && /^[\d:,]*$/.test(fi.mask) ? fi.mask : '',
   };
   const s = obj.source && typeof obj.source === 'object' ? { ...obj.source } : null;
   if (s && !(typeof s.scale === 'number' && s.scale > 0 && Number.isFinite(s.scale))) delete s.scale;
