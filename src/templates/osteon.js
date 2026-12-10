@@ -87,7 +87,7 @@ export const osteon = {
   params: [
     { key: 'count', label: 'Osteons', type: 'range', min: 1, max: 19, step: 1, default: 7 },
     { key: 'rings', label: 'Rings per osteon', type: 'range', min: 2, max: 8, step: 1, default: 4 },
-    { key: 'ring', label: 'Ring sheet', type: 'range', min: 0.8, max: 4, step: 0.1, unit: 'mm', default: 1.6 },
+    { key: 'ring', label: 'Ring sheet', type: 'range', min: 0.8, max: 4, step: 0.1, unit: 'mm', default: 1.5 },
     { key: 'canal', label: 'Canal', type: 'range', min: 2, max: 12, step: 0.5, unit: 'mm', default: 4 },
     { key: 'cement', label: 'Cement line clay', type: 'choice', options: CLAY_CHOICES.map(({ id, name }) => ({ id, name })), default: 'black' },
     { key: 'inter', label: 'Interstitial clay', type: 'choice', options: CLAY_CHOICES.map(({ id, name }) => ({ id, name })), default: 'sandalwood' },

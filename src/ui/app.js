@@ -368,7 +368,7 @@ export class App {
   }
 
   /** The painted finish mask, read from the session text when it changed. */
-  mask() {
+  paintMask() {
     const t = this.params.finish.mask;
     if (t !== this.finishMaskText) {
       this.finishMaskText = t;
@@ -406,7 +406,7 @@ export class App {
     const clays = clayGrid(l, p.mapping);
     let img;
     if (this.hasFinish) {
-      const fin = finishGrid(clays, p.finish.byClay, this.mask());
+      const fin = finishGrid(clays, p.finish.byClay, this.paintMask());
       const pairs = usedPairs(usage(clays, fin));
       this.d.finish = { clays, grid: fin, warnings: finishWarnings(sw, pairs) };
     }
@@ -429,10 +429,8 @@ export class App {
       const pairs = p.seams.pairs === 'all' ? 'all' : p.seams.pairs.filter((k) => valid.has(k));
       const lines = seamLines(l, p.mapping, G, pairs);
       this.d.seams = { lines, pairs: valid };
-      const ratio = p.cane.size / p.cane.target;
-      // On screen: the coil width at reduced size, or a thin line when there is no coil.
-      const widthMm = (p.seams.coil > 0 ? p.seams.coil : 0.6) * ratio;
-      drawSeams(ctx, lines, img.width / G, Math.max(2.5, (widthMm / p.cane.size) * img.width));
+      // A thin line on screen: at true width a coil on fine bands would cover them.
+      drawSeams(ctx, lines, img.width / G, Math.max(2, img.width * 0.0065));
       img = ctx.getImageData(0, 0, img.width, img.height);
     }
     this.d.caneImage = img;

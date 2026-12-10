@@ -39,7 +39,7 @@ export function renderSeamPairs(root, app) {
   }
 }
 
-/** Seam lengths and coil, as a small table. */
+/** Seam lengths and coil, as a small table, with a warning when the coil is wider than the bands. */
 export function seamFigures(app) {
   const m = app.d.seams && app.d.seams.sheet;
   if (!m) return null;
@@ -49,11 +49,20 @@ export function seamFigures(app) {
     row('Per slice, fired', `${fx(m.fired, 0)} mm`),
     row('Per 100 cm² of pattern', `${fx(m.perAreaFired / 1000, 2)} m fired`),
   ];
+  coilRows(m, rows);
+  const out = [el('table', { class: 'figures' }, rows)];
+  const thin = app.d.sheet ? app.d.sheet.smallestReduced : null;
+  if (m.coil && thin != null && m.coil.width > thin) {
+    out.push(el('p', { class: 'warn', text: `The ${fx(m.coil.width, 1)} mm coil is wider than the thinnest band, ${fx(thin, 1)} mm after reduction. It will cover the bands between seams. Use a thinner coil, or build this piece at full size without reducing.` }));
+  }
+  return out;
+}
+
+function coilRows(m, rows) {
   if (m.coil) {
     rows.push(row(`Coil Ø ${fx(m.coil.width, 1)} mm, per slice`, `${fx(m.coil.length, 0)} mm, ${fx(m.coil.grams, 1)} g`));
     rows.push(row('Coil per 100 cm²', `${fx(m.coil.perAreaLength / 1000, 2)} m, ${fx(m.coil.perAreaGrams, 0)} g`));
   }
-  return el('table', { class: 'figures' }, rows);
 }
 
 /** Options for a finish select; crystalline shows but cannot be chosen. */
@@ -103,7 +112,7 @@ export function paintOptions(sel, value) {
  */
 export function paintDisc(app, u, v, id, radius, from) {
   const G = app.G;
-  if (!app.finishMask) app.finishMask = (app.mask() || new Uint8Array(G * G).fill(NO_OVERRIDE));
+  if (!app.finishMask) app.finishMask = app.paintMask() || new Uint8Array(G * G).fill(NO_OVERRIDE);
   const m = app.finishMask;
   const value = id === 'clay' ? NO_OVERRIDE : FINISHES.findIndex((f) => f.id === id && !f.disabled);
   if (value < 0) return;
@@ -138,6 +147,6 @@ export function finishFigures(app) {
   if (s.wax.length) {
     out.push(el('p', { class: 'note', text: `Wax plan: ${s.wax.map((w) => `${w.name} next to ${w.next.toLowerCase()}, ${fx(w.length, 0)} mm`).join('; ')}. About ${fx(s.waxArea, 0)} mm² of raw clay per slice.` }));
   }
-  if (sw.length) out.push(el('p', { class: 'note', text: 'Areas are per slice at reduced size. Preview colours are approximate.' }));
+  out.push(el('p', { class: 'note', text: 'Areas are per slice at reduced size.' }));
   return out;
 }

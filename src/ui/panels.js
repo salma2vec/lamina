@@ -91,7 +91,8 @@ function barRow(s, app) {
   const result = el('span', { class: 'bar-result' });
   const show = () => {
     const m = s.bar ? barShrinkage(s.bar.wet, s.bar.fired) : null;
-    result.textContent = m != null ? `${fx(m, 2)}% measured` : 'typical value';
+    result.textContent = m != null ? `${fx(m, 1)}%` : 'typical';
+    result.title = m != null ? 'Measured shrinkage. It replaces the typical value.' : 'No bar yet: the typical value is used';
     result.classList.toggle('measured', m != null);
   };
   const input = (label, value, placeholder) => el('input', { type: 'number', min: 0, max: 1000, step: 0.1, value, placeholder, 'aria-label': `${label} of ${s.name}, mm` });
@@ -102,7 +103,8 @@ function barRow(s, app) {
     if (Number.isFinite(f) && f > 0) s.bar = { wet: Number.isFinite(w) && w > 0 ? w : 100, fired: f };
     else delete s.bar;
     show();
-    app.changed('palette');
+    // A measurement keeps the palette; it is not a new palette.
+    app.changed('palette.bar');
     app.emit('palette-light');
   };
   wet.addEventListener('input', update);
@@ -156,7 +158,7 @@ export function renderSheet(root, app) {
   root.append(el('p', { class: 'note', text: `Shrinkage spread ${fx(s.compat.spread, 1)} points; limit ${fx(s.compat.limit, 1)}.${s.clays.some((c) => c.measured) ? ' m: measured from your shrinkage bar.' : ' Typical values: measure your clays with shrinkage bars.'}` }));
   for (const w of warnings(app)) root.append(w);
   const sf = seamFigures(app);
-  if (sf) root.append(el('h3', { text: 'Seams' }), sf);
+  if (sf) root.append(el('h3', { text: 'Seams' }), ...sf);
   const ff = finishFigures(app);
   if (ff.length) root.append(el('h3', { text: 'Finishes' }), ...ff);
   const a = assembly(app);

@@ -517,8 +517,7 @@ panels.onChange = (id) => {
 function drawSeamsPanel() {
   $('#panel-seams').classList.toggle('off', !app.params.seams.show);
   renderSeamPairs($('#seam-pairs'), app);
-  const f = seamFigures(app);
-  $('#seam-figures').replaceChildren(...(f ? [f] : []));
+  $('#seam-figures').replaceChildren(...(seamFigures(app) || []));
   panels.place();
 }
 

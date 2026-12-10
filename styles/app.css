@@ -526,3 +526,48 @@ details[open] > summary { margin-bottom: 6px; }
   *, *::before, *::after { transition: none !important; animation: none !important; }
 }
 #help-steps { margin: 0 0 16px; }
+
+/* Shrinkage bar under each clay */
+.swatches li.bar-row { grid-template-columns: 30px 76px 84px minmax(0, 1fr); gap: 6px; padding: 0 0 8px; font-size: 12px; color: var(--ink-3); }
+.swatches li.bar-row + li { border-top: 1px solid var(--line); padding-top: 7px; }
+.bar-row .bar-label { text-align: right; }
+.bar-row .unit { gap: 4px; }
+.bar-row .unit input { width: 58px; height: 26px; font-size: 12px; }
+.bar-row .bar-result { justify-self: end; white-space: nowrap; font-family: var(--mono); font-size: 11.5px; }
+.bar-row .bar-result.measured { color: var(--accent-ink); }
+
+/* Seam pairs */
+.pairs { list-style: none; margin: 0 0 10px; padding: 0; }
+.pairs li + li { border-top: 1px solid var(--line); }
+.pairs label { display: flex; align-items: center; gap: 8px; padding: 6px 0; cursor: pointer; color: var(--ink-2); }
+.pairs input { accent-color: var(--accent); margin: 0 4px 0 0; }
+.pairs input:disabled + .sw { opacity: 0.9; }
+.pairs .sw, .finish-list .chip { width: 14px; height: 14px; border-radius: 50%; flex: none; box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.24); }
+.pairs .sw + .sw { margin-left: -6px; }
+#panel-seams.off .seams-on { display: none; }
+#seam-figures .figures, #finish-figures .figures { margin-top: 6px; }
+
+/* Finishes */
+.finish-list { list-style: none; margin: 2px 0 6px; padding: 0; }
+.finish-list li { display: grid; grid-template-columns: 14px minmax(0, 1fr) 150px; gap: 10px; align-items: center; padding: 4px 0; }
+.finish-list .n { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ink-2); }
+.finish-list select { height: 30px; }
+#paint-toggle[aria-pressed="true"] { color: var(--on-accent); background: var(--accent); border-color: var(--accent); }
+body.painting #flat { cursor: crosshair; }
+
+/* Layer list (Banded Iron) */
+.layers-param { margin: 0 0 12px; }
+.layers-param > .label { display: block; color: var(--ink-2); font-size: 13px; margin-bottom: 4px; }
+.layers-param > .label::after { content: ":"; }
+ol.layers { list-style: none; margin: 0; padding: 0; }
+ol.layers li { display: grid; grid-template-columns: 16px minmax(0, 1fr) 96px 26px; gap: 6px; align-items: center; padding: 3px 0; }
+ol.layers .n { color: var(--ink-3); font-family: var(--mono); font-size: 11.5px; }
+ol.layers select { height: 30px; }
+ol.layers .unit input { width: 62px; height: 30px; }
+ol.layers .rm { width: 26px; height: 30px; color: var(--ink-3); display: grid; place-items: center; }
+ol.layers .rm:hover { color: var(--ink); background: var(--hover); }
+ol.layers .rm svg { width: 14px; height: 14px; }
+.layers-foot { display: flex; align-items: center; gap: 12px; margin-top: 6px; }
+.layers-foot .note { margin: 0; }
+.panel h3:not(.group) { margin: 16px 0 4px; font-size: 13px; color: var(--ink-2); }
+.figures.clays td + td { padding-left: 10px; }
