@@ -60,6 +60,8 @@ export class App {
     this.maskKey = '';
     this.mask = null;
     this.caneCanvas = document.createElement('canvas');
+    // Seams are drawn on the canvas and read back for the 3D texture.
+    this.caneCanvas.getContext('2d', { willReadFrequently: true });
     /** Last stage that runs at once; later stages wait until changes pause. */
     this.horizon = STAGES.length - 1;
     this.idleTimer = 0;
