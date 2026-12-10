@@ -5,7 +5,7 @@ This guide tells you where to find open fossil scans, how to prepare them for La
 Lamina reads these inputs:
 
 - Meshes: STL, PLY, OBJ
-- Volumes: TIFF stacks, PNG/JPG slice sequences, NRRD
+- Volumes: TIFF stacks, PNG/JPG slice sequences, NRRD, DICOM (a series of slice files or one multi-frame file, uncompressed)
 - Single 2D images
 
 ## 1. Sources
@@ -55,6 +55,15 @@ All datasets on Dryad are published under CC0. Citation is not legally required,
 
 Zenodo hosts CT datasets attached to papers. Each record states its own licence, chosen by the uploader. Read it on the record page.
 
+### A stromatolite micro-CT on Zenodo
+
+Record 18703422 holds X-ray micro-CT data of a stromatolite that grew over basalt at Lake Ashenge, Tigray, Ethiopia. The data are DICOM files. The scan was made on a Zeiss Xradia Versa 620 at 6.7 µm voxel size, with vertical stitching. [30]
+
+- Open the record page and read its licence before you download. This guide could not read the page when it was written (December 2026).
+- Select all the DICOM files of one scan in Lamina's Open dialog, or drop them on the window. Lamina sorts the slices by position and reads the voxel size.
+- At 6.7 µm, a few millimetres of rock is several hundred slices of large images. Lamina reads them one at a time and reduces the volume to 256 voxels a side, so fine laminae can merge. To keep them, crop the region you want in 3D Slicer first (see section 2).
+- If Lamina says the files are compressed, convert them with `gdcmconv --raw` or open them in 3D Slicer and save a NRRD.
+
 ### DigiMorph (UT Austin)
 
 DigiMorph shows CT data of fossils and modern specimens from the University of Texas High-Resolution X-ray CT Facility. Some specimen pages offer the original CT slices as a download. For example, one page offers a 1.1 GB zip of 1088 slices at 0.2275 mm voxel size. [12] The pages show a copyright notice and no licence. Contact UTCT or DigiMorph before you use the data for work you sell.
@@ -75,6 +84,10 @@ Sketchfab hosts downloadable models from museums and individuals. Use the licenc
 ## 2. Preparing data for the browser
 
 Lamina runs in your browser. A large volume uses a lot of memory. Prepare data to about 256 × 256 × 256 voxels before you load it.
+
+### DICOM
+
+Lamina opens uncompressed little-endian DICOM: a series with one slice per file (with or without a `.dcm` extension) or one multi-frame file. Select all the files of one series together. Use 3D Slicer, as below, when the files are compressed or when you want to crop and downsample before you load.
 
 ### DICOM series to NRRD or TIFF (3D Slicer)
 
@@ -198,3 +211,4 @@ Practical notes:
 27. Hoyal Cuthill and Conway Morris (2014), PNAS, fractal branching of rangeomorph fronds: https://ui.adsabs.harvard.edu/abs/2014PNAS..11113122H
 28. University of Bristol, "Prehistoric Pompeii" trilobites (2024): https://www.bristol.ac.uk/news/2024/june/prehistoric-pompeii.html
 29. Wikipedia, Banded iron formation: https://en.wikipedia.org/wiki/Banded_iron_formation
+30. Zenodo, X-ray computed microtomography datasets obtained using stromatolites samples from Lake Ashenge, Tigray, Ethiopia (2026): https://zenodo.org/records/18703422

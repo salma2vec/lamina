@@ -62,9 +62,66 @@ The coiling axis runs across the cane. The shell tapers towards the apex. Whorl 
 5. Pack matrix clay above and below and square the loaf to the template.
 6. Reduce by pressing and rolling along the length. Trim the distorted ends before slicing.
 
+## Osteon
+
+Compact bone is built from osteons, or Haversian systems: a central canal ringed by concentric lamellae, bounded by a thin cement line. Interstitial bone, left from older osteons, fills the space between them.
+
+### Geometry
+
+Each osteon is a set of circles around its canal: the canal, then ring sheets of equal thickness alternating porcelain and maroon from the inside out, then a cement-line sheet three quarters of a ring thick (at least 1 mm, so it survives reduction). Osteons are packed with one cement-line thickness of interstitial clay between them. Hexagonal packing takes the lattice points nearest the middle; random packing places osteons at fixed pseudo-random positions where they do not overlap, inside the outline first. Osteons that cross the outline are cut, as they would be when you trim the bundle.
+
+| Parameter | Effect |
+|---|---|
+| Osteons | Number of osteon canes. |
+| Rings per osteon | Ring sheets around each canal. |
+| Ring sheet | Thickness of each ring sheet, in mm. |
+| Canal | Diameter of the canal, in mm. |
+| Cement line clay | Clay of the sheet around each osteon. |
+| Interstitial clay | Clay between the osteons and around the bundle. |
+| Packing | Hexagonal or random. |
+| Burnout core | Rice husk in the canal clay, as a share of its volume (0 to 30 %). It burns out in the bisque firing and leaves a porous canal. |
+
+The core mix is listed in grams: porcelain at the wet density and loose rice husk at about 0.1 g/cm³, both with the waste allowance. Rice husk varies; weigh a level cup of yours to check.
+
+### Making it
+
+1. Wedge the rice husk into porcelain for the core mix. Roll the core rods.
+2. Roll the ring sheets. Wrap each rod from the inside out, porcelain first, then maroon, alternating. Butt the ends of each sheet; do not overlap them.
+3. Wrap each osteon in the cement-line sheet.
+4. Bundle the osteons: one in the middle, six around it, then the next ring. For random packing, lay them out as on the template. Turn each one so the sheet joins point in different directions.
+5. Pack interstitial clay into the gaps and wrap the bundle with it. Trim it to the outline.
+6. Rest the cane until all clays are equally firm, then reduce from the middle outwards.
+7. Vent the kiln in the bisque firing while the husk burns out.
+
+## Banded Iron
+
+Banded iron formations are layered rocks of iron oxide and chert, laid down about 2.5 billion years ago. Bands are a few millimetres to a few centimetres thick, often micro-folded.
+
+### Geometry
+
+The sequence of sheets repeats a set number of times. The stack is centred on the section and rotated by the cut angle. Folds displace the bands sideways with a sine and a small second harmonic, so they lean slightly, as real folds do. Where the stack is thinner than the section (across the bands, plus the fold amplitude), a cap of the first and last clay fills the rest. The flat width is the arc length of a folded band: cut the stack that wide, then push it in to the block width to make the folds.
+
+| Parameter | Effect |
+|---|---|
+| Layer sequence | Clay and thickness of each sheet, bottom first. Up to 12 sheets. |
+| Repeats | How many times the sequence repeats. |
+| Fold amplitude | Height of the folds, in mm. 0 for flat bands. |
+| Folds across | Number of folds across the block. |
+| Cut angle | Angle between the bands and the cane outline. |
+
+The seam layer is on when the template opens. A raised coil wider than the thinnest reduced band covers the bands; the Seams panel warns about it. For a piece with bronze on every seam, build at full size or reduce less.
+
+### Making it
+
+1. Roll all the sheets on the same day so they are equally firm.
+2. Stack them in the order the parts list gives, bottom first. Roll each sheet down onto the one below to push out air.
+3. Cut the stack to the flat width. Push the ends in between boards until it is as wide as the block; it buckles into folds. A row of dowels pressed across the top first sets where the folds start.
+4. Cut the block at the cut angle and trim it to the outline.
+5. Rest until equally firm, then reduce by pressing and rolling along the length.
+
 ## Adding a template
 
-A template is one module in `src/templates/` that exports an object with `id`, `name`, `summary`, `outline`, `clays`, `params` and `generate(values, ctx)`. `generate` returns a label image on a G × G grid (255 outside the outline) and an assembly plan. See `src/templates/index.js` for the full contract and `tests/templates.test.js` for the checks every template must pass. Good candidates: crinoid stems, orthocone nautiloids, rugose corals, stromatolite columns.
+A template is one module in `src/templates/` that exports an object with `id`, `name`, `summary`, `outline`, `clays`, `params` and `generate(values, ctx)`. `generate` returns a label image on a G × G grid (255 outside the outline) and an assembly plan. Parameters are ranges, choices or layer lists. Set `seams: true` to open the template with the seam layer on. `ctx` carries the cane length, wet density and waste, for parts that list grams. See `src/templates/index.js` for the full contract and `tests/templates.test.js` for the checks every template must pass. Good candidates: crinoid stems, orthocone nautiloids, rugose corals, stromatolite columns.
 
 ## References
 

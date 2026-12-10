@@ -24,12 +24,12 @@ src/main.js           Builds the interface and wires events
 src/state.js          Default parameters, session save and load
 src/daily.js          Date-seeded study selection for Today
 src/practice.js       The practice timer (no DOM)
-src/io/               File parsers: stl, ply, obj, nrrd, tiff, images, detect
+src/io/               File parsers: stl, ply, obj, nrrd, tiff, dicom, images, detect
 src/geom/             Plane frames, box sections, mesh welding, mesh sections, polygon fill
 src/volume/           Volume container and downsampling, resampling, isosurface, synthetic volumes
-src/cane/             Quantise, clean-up (morph), outlines, crop, palette, render, vectorise
+src/cane/             Quantise, clean-up (morph), outlines, crop, palette, render, vectorise, seams
 src/pattern/tile.js   Tile layouts
-src/sheet/            Build-sheet arithmetic, 1:1 SVG, printable sheet
+src/sheet/            Build-sheet arithmetic, finish zones and rules, 1:1 SVG, printable sheet
 src/templates/        Constructed cane templates (see docs/TEMPLATES.md)
 src/ui/               App state and pipeline, panels, flat views, loader, exports, Today;
                       tools.js lists each step's tools and has no DOM
@@ -118,7 +118,7 @@ Pure modules have tests in `tests/`. Fixtures are generated in code (`tests/help
 A change is ready when:
 
 1. `npm test` passes.
-2. The app loads each synthetic volume and both templates and shows Section, Cane and Pattern, in 3D and flat, with no console errors or warnings.
+2. The app loads each synthetic volume and every template and shows Section, Cane and Pattern, in 3D and flat, with no console errors or warnings.
 3. No network request leaves the page. Check the network panel. New third-party code goes into `vendor/` with its licence.
 4. The layout holds at desktop, tablet and phone widths, and every panel fits on screen.
 5. New public functions have a short JSDoc comment. There is no dead code and no commented-out code.
@@ -142,3 +142,15 @@ In rough order:
 4. Speed: keep a full redraw under 150 ms at 256³. Clean-up computes region widths twice, and mesh welding uses string keys, which slows large meshes.
 5. Mesh sections with more than two clays, for example by distance from the outer surface.
 6. The isosurface of a volume is limited to about 900 000 triangles and a 128-voxel grid. Fine structure in large scans shows only on the cut face.
+7. Compressed DICOM (JPEG, JPEG 2000, RLE) and big-endian DICOM.
+
+### Series backlog
+
+Planned for the Deep Time series. Not started; open an issue before you take one.
+
+1. Agateware strata generator: loose folded slabs of several bodies, the matrix a fossil cane sits in.
+2. Templates: Stromatolite (domed and columnar laminae), Trilobite (thorax, and an enrolled curl), Frond (fractal, with a sanggam carving outline as SVG), Petrified wood cells, Wing scales.
+3. A series order sheet that sums clay grams across saved sessions.
+4. More preview forms: stele, dome, disc, wing panel; wrap the pattern onto an STL.
+5. Pick clay colours from photos of fired test tiles.
+6. Crystalline glaze zones on porcelain (the finish is listed and disabled).

@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+
+- Palettes for a four-body series: Deep Time (porcelain, grogged sandalwood, iron-red maroon, volcanic black) and Stained porcelain base. Shrinkage values are labelled typical.
+- Shrinkage bars: enter the wet and fired length of a line for any clay. The measured shrinkage replaces the typical value and is marked on the build sheet. The compatibility limit is a setting from 0.5 to 3 points.
+- Seams: the lines where two clays meet, for chosen pairs or all boundaries, drawn in bronze on the cane and the pattern. The build sheet gives seam lengths per slice at build, reduced and fired size, per 100 cm² of pattern, and the length and grams of a raised coil. The SVG has the seams on their own layer.
+- Finishes: raw, celadon, sang de boeuf, bronze, wood ash or crackle for each clay, or painted on the flat cane (p). Warnings for celadon and sang de boeuf on a non-white clay and for crystalline glaze over chrome. The build sheet has a finish map, the area of each finish and a wax plan.
+- Templates: Osteon (bone canals in ring sheets, with a rice husk burnout core) and Banded Iron (a stack of sheets, micro-folded and cut at an angle). Templates can take a layer list.
+- The stromatolite study volume grows crinkly laminae into domes and columns, with sand between and a calcite vein across.
+- DICOM: open a slice series or one multi-frame file (uncompressed, little-endian).
+
 ## 24 November 2026
 
 - Every tool has its name under its icon. The tools on the right change with the step, and the control you change most sits on the left edge as a tall slider.
