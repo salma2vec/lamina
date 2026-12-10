@@ -109,6 +109,8 @@ export class FlatView {
     this.img = null;
     this.layout = null;
     this.patternCanvas = document.createElement('canvas');
+    /** When set, a drag on the cane paints instead of moving the section: fn(u, v, phase) with u, v in 0..1 of the cane box. */
+    this.painter = null;
     new ResizeObserver(() => this.visible && this.draw()).observe(canvas);
     this.bindPointer();
   }
@@ -122,14 +124,26 @@ export class FlatView {
   bindPointer() {
     let last = null;
     const c = this.canvas;
+    let painting = false;
+    const unit = (e) => {
+      const r = c.getBoundingClientRect(), L = this.layout;
+      return [(e.clientX - r.left - (L.cx - L.size / 2)) / L.size, (e.clientY - r.top - (L.cy - L.size / 2)) / L.size];
+    };
     c.addEventListener('pointerdown', (e) => {
       if (!this.layout) return;
+      if (this.painter && this.mode === 'cane') {
+        painting = true;
+        c.setPointerCapture(e.pointerId);
+        this.painter(...unit(e), 'start');
+        return;
+      }
       last = [e.clientX, e.clientY];
       c.setPointerCapture(e.pointerId);
       c.classList.add('dragging');
       this.app.interactive = true;
     });
     c.addEventListener('pointermove', (e) => {
+      if (painting && this.layout) { this.painter(...unit(e), 'move'); return; }
       if (!last || !this.layout) return;
       const o = this.app.params.outline;
       const dx = e.clientX - last[0], dy = e.clientY - last[1];
@@ -150,6 +164,7 @@ export class FlatView {
       this.app.emit('params');
     });
     const end = () => {
+      if (painting) { painting = false; if (this.painter) this.painter(0, 0, 'end'); return; }
       if (!last) return;
       last = null;
       c.classList.remove('dragging');
@@ -250,7 +265,7 @@ export class FlatView {
     const aw = w - safe.l - safe.r, ah = h - safe.t - safe.b - 44;
     const size = Math.max(60, Math.min(aw, ah / hf));
     const cx = safe.l + aw / 2, cy = safe.t + ah / 2;
-    this.layout = { size };
+    this.layout = { size, cx, cy };
     ctx.imageSmoothingEnabled = true;
     ctx.imageSmoothingQuality = 'high';
     ctx.drawImage(app.caneCanvas, cx - size / 2, cy - size / 2, size, size);

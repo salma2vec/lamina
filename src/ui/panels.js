@@ -1,7 +1,8 @@
 /** Panel contents: clay levels, palettes, clay editor, build sheet, source facts, clay chips. */
 import { el, fx } from './dom.js';
 import { icon } from './icons.js';
-import { PRESETS } from '../cane/palette.js';
+import { PRESETS, barShrinkage } from '../cane/palette.js';
+import { seamFigures, finishFigures } from './deeptime.js';
 import { drawThinnest } from './flat.js';
 import { assembly } from './export.js';
 
@@ -77,8 +78,42 @@ export function renderSwatches(list, addBtn, app) {
       app.emit('palette');
     });
     list.append(el('li', {}, [colour, name, el('span', { class: 'shrink' }, [shrink, el('span', { text: '%' })]), rm]));
+    list.append(barRow(s, app));
   });
   addBtn.disabled = pal.swatches.length >= 6;
+}
+
+/**
+ * Shrinkage bar of one clay: the wet line (100 mm by default) and the same line
+ * after firing. When both are filled in, the measured value replaces the typical one.
+ */
+function barRow(s, app) {
+  const result = el('span', { class: 'bar-result' });
+  const show = () => {
+    const m = s.bar ? barShrinkage(s.bar.wet, s.bar.fired) : null;
+    result.textContent = m != null ? `${fx(m, 2)}% measured` : 'typical value';
+    result.classList.toggle('measured', m != null);
+  };
+  const input = (label, value, placeholder) => el('input', { type: 'number', min: 0, max: 1000, step: 0.1, value, placeholder, 'aria-label': `${label} of ${s.name}, mm` });
+  const wet = input('Wet line', s.bar ? s.bar.wet : 100, '100');
+  const fired = input('Fired line', s.bar && s.bar.fired > 0 ? s.bar.fired : '', 'fired');
+  const update = () => {
+    const w = parseFloat(wet.value), f = parseFloat(fired.value);
+    if (Number.isFinite(f) && f > 0) s.bar = { wet: Number.isFinite(w) && w > 0 ? w : 100, fired: f };
+    else delete s.bar;
+    show();
+    app.changed('palette');
+    app.emit('palette-light');
+  };
+  wet.addEventListener('input', update);
+  fired.addEventListener('input', update);
+  show();
+  return el('li', { class: 'bar-row' }, [
+    el('span', { class: 'bar-label', text: 'Bar:', title: 'Shrinkage bar: scribe a line on the wet bar, fire it, measure the line again' }),
+    el('span', { class: 'unit' }, [wet, el('span', { text: '→' })]),
+    el('span', { class: 'unit' }, [fired, el('span', { text: 'mm' })]),
+    result,
+  ]);
 }
 
 /** Fired size as one value, or a range when the clays shrink differently. */
@@ -109,15 +144,21 @@ export function renderSheet(root, app) {
     row('Thinnest, fired', `${fx(s.smallestFired, 2)} mm`),
     row('Fired size', `${firedRange(s)} mm`),
   ]));
-  const head = el('thead', {}, [el('tr', {}, [el('th', { text: 'Clay' }), el('td', { text: 'Area' }), el('td', { text: 'Wet g' })])]);
+  const head = el('thead', {}, [el('tr', {}, [el('th', { text: 'Clay' }), el('td', { text: 'Area' }), el('td', { text: 'Shrink' }), el('td', { text: 'Wet g' })])]);
   const body = el('tbody', {}, s.clays.map((c) => el('tr', {}, [
     el('th', { title: c.name }, [chip(c.colour, 'sw'), c.name]),
     el('td', { text: `${fx(c.fraction * 100, 1)}%` }),
+    el('td', { text: `${fx(c.shrinkage, 1)}%${c.measured ? ' m' : ''}`, title: c.measured ? 'Measured from your shrinkage bar' : 'Typical value' }),
     el('td', { text: fx(c.mass, 0) }),
   ])));
-  body.append(el('tr', { class: 'total' }, [el('th', { text: `Total, ${fx(p.waste, 0)}% waste` }), el('td', { text: '' }), el('td', { text: fx(s.totalMass, 0) })]));
+  body.append(el('tr', { class: 'total' }, [el('th', { text: `Total, ${fx(p.waste, 0)}% waste` }), el('td', { text: '' }), el('td', { text: '' }), el('td', { text: fx(s.totalMass, 0) })]));
   root.append(el('table', { class: 'figures clays' }, [head, body]));
+  root.append(el('p', { class: 'note', text: `Shrinkage spread ${fx(s.compat.spread, 1)} points; limit ${fx(s.compat.limit, 1)}.${s.clays.some((c) => c.measured) ? ' m: measured from your shrinkage bar.' : ' Typical values: measure your clays with shrinkage bars.'}` }));
   for (const w of warnings(app)) root.append(w);
+  const sf = seamFigures(app);
+  if (sf) root.append(el('h3', { text: 'Seams' }), sf);
+  const ff = finishFigures(app);
+  if (ff.length) root.append(el('h3', { text: 'Finishes' }), ...ff);
   const a = assembly(app);
   if (a) {
     const items = a.parts.map((q) => el('li', { title: q.clay || 'Mixed clays' }, [
@@ -152,7 +193,7 @@ export function warnings(app) {
     out.push(el('p', { class: 'warn', text: `The thinnest region is ${fx(s.smallestReduced, 2)} mm after reduction, below ${fx(p.minReduced, 1)} mm. ${fix}` }));
   }
   if (s.compat.warn) {
-    const w = el('p', { class: 'warn' }, [`Shrinkage differs by ${fx(s.compat.spread, 1)} percentage points between these clays. The cane can crack in drying or firing. Test the combination first. `]);
+    const w = el('p', { class: 'warn' }, [`Shrinkage differs by ${fx(s.compat.spread, 1)} percentage points between these clays, more than your ${fx(s.compat.limit, 1)} point limit. The cane can crack in drying or firing. Test the combination first. `]);
     w.append(el('a', { href: 'docs/CERAMICS.md#3-clay-compatibility', target: '_blank', rel: 'noopener', text: 'Clay compatibility' }), '.');
     out.push(w);
   }

@@ -1,6 +1,6 @@
 /** Keyboard shortcuts. */
 
-const KEYS = { r: 'random', s: 'save', e: 'export', '?': 'help', t: 'today', v: 'flat', f: 'frame' };
+const KEYS = { r: 'random', s: 'save', e: 'export', '?': 'help', t: 'today', v: 'flat', f: 'frame', p: 'paint' };
 
 /**
  * Install global key handling.

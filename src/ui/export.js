@@ -1,7 +1,8 @@
 /** Exports: SVG, PNG, printable build sheet and session files. */
 import { download, slug, fx } from './dom.js';
 import { localDateString } from '../daily.js';
-import { caneSVG } from '../sheet/svg.js';
+import { caneSVG, finishMapSVG } from '../sheet/svg.js';
+import { FINISHES, finishColour } from '../sheet/finish.js';
 import { printSheetHTML } from '../sheet/print.js';
 import { renderCane } from '../cane/render.js';
 import { toSession } from '../state.js';
@@ -19,7 +20,23 @@ function svgFor(app, standalone, key = true, compact = false) {
     labels: app.d.labels, G: app.G, levels: p.levels, colours: app.colours(),
     shape: p.outline.shape, aspect: p.outline.aspect, size: p.cane.size,
     sheet: app.d.sheet, title: `${title(app)}, cane cross-section`, standalone, key, compact,
+    seams: p.seams.show && app.d.seams ? app.d.seams.lines : undefined,
   });
+}
+
+/** Finish map, figures and legend for the printed sheet, when any finish is set. */
+function finishPrint(app) {
+  const f = app.d.finish;
+  if (!f || !f.sheet) return undefined;
+  const sw = app.params.palette.swatches, p = app.params;
+  const code = new Uint8Array(f.clays.length);
+  for (let i = 0; i < code.length; i++) code[i] = f.clays[i] === 255 ? 255 : f.grid[i] * 8 + f.clays[i];
+  const map = finishMapSVG({
+    code, wax: f.sheet.waxMask, G: app.G, shape: p.outline.shape, aspect: p.outline.aspect, width: 56,
+    fill: (c) => finishColour((sw[c & 7] || sw[0]).colour, c >> 3),
+  });
+  const legend = FINISHES.map((x, i) => ({ name: x.name, colour: i === 0 ? '#ffffff' : finishColour('#efeae0', i) }));
+  return { map, sheet: f.sheet, warnings: f.warnings, legend };
 }
 
 /** Printable area inside the 12 mm page margins, in mm. */
@@ -31,7 +48,9 @@ export function metadata(app) {
   if (s.kind === 'template') {
     const vals = s.template.params.map((q) => {
       const v = s.values[q.key];
-      const text = q.type === 'choice' ? (q.options.find((o) => o.id === v) || {}).name : `${v}${q.unit ? ` ${q.unit}` : ''}`;
+      const text = q.type === 'choice' ? (q.options.find((o) => o.id === v) || {}).name
+        : q.type === 'layers' ? v.map((l) => `${fx(l.t, 1)} mm ${(s.template.clays[l.clay] || {}).name || ''}`).join(' / ')
+          : `${v}${q.unit ? ` ${q.unit}` : ''}`;
       return `${q.label.toLowerCase()} ${text}`;
     });
     return [
@@ -113,7 +132,8 @@ export async function runExport(kind, app, ctx) {
     const [printWidth, printHeight] = PRINTABLE[size];
     const fit = { page: size === 'A4' ? 'A4' : 'Letter', width, height, printWidth, printHeight };
     const sheet = document.getElementById('print-sheet');
-    sheet.innerHTML = printSheetHTML({ svg, sheet: app.d.sheet, params: { ...app.params.cane, minFeature: app.params.cane.minReduced }, meta: metadata(app), title: title(app), fit, assembly: assembly(app) });
+    sheet.innerHTML = printSheetHTML({ svg, sheet: app.d.sheet, params: { ...app.params.cane, minFeature: app.params.cane.minReduced }, meta: metadata(app), title: title(app), fit, assembly: assembly(app),
+      seams: app.params.seams.show && app.d.seams ? app.d.seams.sheet : undefined, finish: finishPrint(app) });
     window.print();
     return width > printWidth || height > printHeight ? `The template is larger than ${fit.page} and will be cut off. Export the SVG instead.` : null;
   }

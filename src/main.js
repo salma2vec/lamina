@@ -14,6 +14,7 @@ import { Panels, installTips } from './ui/popover.js';
 import { PrimarySlider } from './ui/vslider.js';
 import { toolsFor, primaryFor } from './ui/tools.js';
 import { renderLevels, renderPresets, renderSwatches, renderSheet, renderFacts, renderChips } from './ui/panels.js';
+import { renderSeamPairs, seamFigures, renderFinishList, paintOptions, paintDisc, finishFigures } from './ui/deeptime.js';
 import { loadFiles, syntheticVolume, cancelLoad, runJob } from './ui/loader.js';
 import { runExport } from './ui/export.js';
 import { Today } from './ui/today.js';
@@ -268,6 +269,12 @@ const segSyncs = [
   segment('#formswitch', 'form', () => app.params.pattern.preview, (v) => { app.params.pattern.preview = v; app.changed('pattern.preview'); }),
   segment('#shape-seg', 'shape', () => app.params.outline.shape, (v) => { app.params.outline.shape = v; app.changed('outline.shape'); }),
   segment('#layout-seg', 'layout', () => app.params.pattern.layout, (v) => { app.params.pattern.layout = v; app.changed('pattern.layout'); }),
+  segment('#seam-mode', 'seams', () => (app.params.seams.pairs === 'all' ? 'all' : 'pairs'), (v) => {
+    const sm = app.params.seams;
+    // Chosen pairs start from every pair that touches now.
+    sm.pairs = v === 'all' ? 'all' : app.d.seams ? [...app.d.seams.pairs] : [];
+    app.changed('seams.pairs');
+  }),
 ];
 
 function setLevels(n) {
@@ -467,6 +474,11 @@ function pickPalette(k) {
 const drawPresets = () => renderPresets($('#palette-presets'), app, customPalette, pickPalette);
 function drawPalette() {
   drawPresets();
+  const pre = PRESETS[app.params.palette.preset];
+  $('#palette-note').hidden = !(pre && pre.note) || isTemplate();
+  $('#palette-note').textContent = pre && pre.note ? pre.note : '';
+  // A template's clays are fixed; edit them here.
+  if (isTemplate()) $('#edit-clays').open = true;
   renderSwatches($('#swatch-list'), $('#add-swatch'), app);
   panels.place();
 }
@@ -494,8 +506,71 @@ panels.onChange = (id) => {
   if (id === 'clays') { renderLevels($('#level-list'), app); drawPalette(); if ($('#adjust').open) hist.draw(); }
   if (id === 'build') renderSheet($('#sheet'), app);
   if (id === 'specimen') renderFacts($('#source-facts'), app);
+  if (id === 'seams') drawSeamsPanel();
+  if (id === 'finish') drawFinishPanel();
+  if (id !== 'finish' && painting) setPainting(false);
   panels.place();
 };
+
+/* ---------- Seams and finishes ---------- */
+
+function drawSeamsPanel() {
+  $('#panel-seams').classList.toggle('off', !app.params.seams.show);
+  renderSeamPairs($('#seam-pairs'), app);
+  const f = seamFigures(app);
+  $('#seam-figures').replaceChildren(...(f ? [f] : []));
+  panels.place();
+}
+
+function drawFinishPanel() {
+  renderFinishList($('#finish-list'), app);
+  $('#finish-figures').replaceChildren(...finishFigures(app));
+  panels.place();
+}
+
+let painting = false;
+let paintFrom = null;
+let paintId = 'celadon';
+paintOptions($('#paint-finish'), paintId);
+$('#paint-finish').addEventListener('change', (e) => { paintId = e.target.value; });
+const brushPx = () => +$('#paint-size').value;
+$('#paint-size').addEventListener('input', () => { $('#paint-size-out').textContent = `${brushPx()} px`; });
+
+/** Paint on the flat cane: switch to Cane, flat view and the finish preview. */
+function setPainting(on) {
+  painting = on && !!app.d.labels;
+  $('#paint-toggle').setAttribute('aria-pressed', String(painting));
+  $('#paint-toggle').textContent = painting ? 'Stop painting' : 'Paint on the cane';
+  body.classList.toggle('painting', painting);
+  flat.painter = painting ? paint : null;
+  if (painting) {
+    if (mode !== 'cane') setMode('cane');
+    if (glOK && !flatOn) setFlat(true);
+    if (!app.params.finish.show) { app.params.finish.show = true; app.changed('finish.show'); syncAll(); }
+  }
+}
+
+function paint(u, v, phase) {
+  if (phase === 'end') {
+    paintFrom = null;
+    app.saveMask();
+    app.changed('finish.mask');
+    if (!$('#panel-finish').hidden) drawFinishPanel();
+    return;
+  }
+  paintDisc(app, u, v, paintId, brushPx() / 2, phase === 'move' ? paintFrom : null);
+  paintFrom = [u, v];
+  app.invalidate('render');
+}
+
+$('#paint-toggle').addEventListener('click', () => setPainting(!painting));
+$('#paint-clear').addEventListener('click', () => {
+  app.finishMask = null;
+  app.params.finish.mask = '';
+  app.changed('finish.mask');
+});
+// Painting happens outside the panel; keep it open.
+panels.keep = (t) => painting && t === $('#flat');
 $('#adjust').addEventListener('toggle', () => { if ($('#adjust').open) hist.draw(); panels.place(); });
 for (const d of $$('.panel details')) d.addEventListener('toggle', () => panels.place());
 
@@ -549,6 +624,7 @@ function renderTemplateParams() {
   $('#template-title').textContent = t.name;
   const rows = t.params.map((q) => {
     const id = `tp-${q.key}`;
+    if (q.type === 'layers') return layersEditor(q, s, t);
     if (q.type === 'choice') {
       const sel = el('select', { id }, q.options.map((o) => el('option', { value: o.id, text: o.name, selected: s.values[q.key] === o.id })));
       sel.addEventListener('change', () => { s.values[q.key] = sel.value; app.changed('template'); });
@@ -564,6 +640,45 @@ function renderTemplateParams() {
   });
   $('#template-params').replaceChildren(...rows);
   panels.place();
+}
+
+/**
+ * Editor for a layer list: one row per sheet, bottom first, with its clay and thickness.
+ * @param {Object} q the parameter
+ * @param {Object} s the template source
+ * @param {Object} t the template
+ */
+function layersEditor(q, s, t) {
+  const wrap = el('div', { class: 'layers-param' });
+  const draw = () => {
+    const list = s.values[q.key];
+    const commit = () => { app.changed('template'); };
+    const items = list.map((l, i) => {
+      const clay = el('select', { 'aria-label': `Clay of layer ${i + 1}` }, t.clays.map((c, k) => el('option', { value: k, text: c.name, selected: k === l.clay })));
+      clay.addEventListener('change', () => { l.clay = +clay.value; commit(); });
+      const th = el('input', { type: 'number', min: q.min, max: q.max, step: q.step, value: l.t, 'aria-label': `Thickness of layer ${i + 1}, mm` });
+      th.addEventListener('input', () => {
+        const v = parseFloat(th.value);
+        if (Number.isFinite(v) && v >= q.min && v <= q.max) { l.t = v; commit(); }
+      });
+      th.addEventListener('change', () => { th.value = l.t; });
+      const rm = el('button', { class: 'rm', 'aria-label': `Remove layer ${i + 1}`, title: 'Remove layer', disabled: list.length <= 1 });
+      rm.innerHTML = icon('close');
+      rm.addEventListener('click', () => { list.splice(i, 1); commit(); draw(); });
+      return el('li', {}, [el('span', { class: 'n', text: String(i + 1) }), clay, el('span', { class: 'unit' }, [th, el('span', { text: 'mm' })]), rm]);
+    });
+    const add = el('button', { class: 'btn', text: 'Add layer', disabled: list.length >= (q.maxItems || 12) });
+    add.addEventListener('click', () => { const last = list[list.length - 1]; list.push({ clay: last ? last.clay : 0, t: last ? last.t : q.min }); commit(); draw(); });
+    const total = list.reduce((a, l) => a + l.t, 0);
+    wrap.replaceChildren(
+      el('span', { class: 'label', text: q.label }),
+      el('ol', { class: 'layers' }, items),
+      el('div', { class: 'layers-foot' }, [add, el('span', { class: 'note', text: `Bottom first. ${fx(total, 1)} mm per repeat.` })]),
+    );
+    panels.place();
+  };
+  draw();
+  return wrap;
 }
 
 /** Bring the template's controls in line with its values (after the left slider moved one). */
@@ -950,6 +1065,7 @@ installShortcuts({
   export: () => { if (!editing()) panels.open('export', $('[data-panel="export"]')); },
   help: () => { if (!editing()) panels.toggle('help', $('[data-panel="help"]')); },
   today: () => openToday(),
+  paint: () => { if (!editing() && app.d.labels) { if (!painting) panels.open('finish', $('[data-panel="finish"]')); setPainting(!painting); } },
   flat: () => { if (!editing() && mode !== 'pattern' && !(mode === 'section' && isTemplate())) setFlat(!flatOn); },
   frame: () => { if (!editing() && glOK && !usingFlat()) stage.frame(true); },
 });
@@ -967,6 +1083,8 @@ app.on('updated', (ran) => {
   if (has('crop', 'quant', 'clean', 'render') && open('clays')) renderLevels($('#level-list'), app);
   if (has('crop', 'clean', 'render', 'sheet')) drawChips();
   if (has('sheet', 'render') && open('build')) { renderSheet($('#sheet'), app); panels.place(); }
+  if (has('sheet', 'render') && open('seams')) drawSeamsPanel();
+  if (has('sheet', 'render') && open('finish') && !painting) drawFinishPanel();
   if (has('crop')) segSyncs.forEach((f) => f());
   applyVisible();
 });

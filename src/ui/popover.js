@@ -13,10 +13,13 @@ export class Panels {
     this.current = null;
     this.anchor = null;
     this.onChange = () => {};
+    /** Optional test for clicks outside that should leave the panel open. */
+    this.keep = null;
     document.addEventListener('pointerdown', (e) => {
       if (!this.current) return;
       const t = e.target;
       if (this.current.contains(t) || (this.anchor && this.anchor.contains(t))) return;
+      if (this.keep && this.keep(t)) return;
       // Controls that open panels handle their own clicks.
       if (t.closest && t.closest('[data-panel]')) return;
       this.close(false);

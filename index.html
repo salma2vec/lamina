@@ -55,6 +55,8 @@
     <button class="tb" data-tool="shape" data-panel="shape" data-icon="shape" data-label="Shape" data-tip="Outline and size"></button>
     <button class="tb" data-tool="clean" data-panel="clean" data-icon="clean" data-label="Clean-up" data-tip="Clean-up"></button>
     <button class="tb" data-tool="pattern" data-panel="pattern" data-icon="pattern" data-label="Pattern" data-tip="Pattern layout"></button>
+    <button class="tb" data-tool="seams" data-panel="seams" data-icon="seams" data-label="Seams" data-tip="Bronze seams between clays"></button>
+    <button class="tb" data-tool="finish" data-panel="finish" data-icon="finish" data-label="Finish" data-tip="Glaze and surface per clay"></button>
     <button class="tb" data-tool="build" data-panel="build" data-icon="build" data-label="Build" data-tip="Build sheet"></button>
   </nav>
 
@@ -156,6 +158,7 @@
       <li><span>Slice thickness, or number of clays</span><span>([ ])</span></li>
       <li><span>Random plane</span><span>(r)</span></li>
       <li><span>Today's practice</span><span>(t)</span></li>
+      <li><span>Paint finishes on the cane, on or off</span><span>(p)</span></li>
       <li><span>Save session</span><span>(s)</span></li>
       <li><span>Export</span><span>(e)</span></li>
       <li><span>Help</span><span>(?)</span></li>
@@ -168,6 +171,7 @@
     </div>
     <h3 class="group">What's new</h3>
     <ul class="news">
+      <li><time datetime="2026-11-25">25 November 2026</time>Deep Time: series palettes with shrinkage bars, bronze seams with lengths and coil weights, finish zones with a wax plan, and two templates, Osteon and Banded Iron.</li>
       <li><time datetime="2026-11-24">24 November 2026</time>Every tool now has a name under its icon, and the tools on the right change with the step. Today's practice lets you choose specimens, templates or your own file, and a time.</li>
       <li><time datetime="2026-11-23">23 November 2026</time>Cane templates: an ammonite and a Nerinea, drawn from measurements, with parts and steps on the build sheet.</li>
       <li><time datetime="2026-11-22">22 November 2026</time>The fossil, the cane and the pattern are now shown in 3D, in a studio light.</li>
@@ -219,11 +223,13 @@
         <button class="btn" id="invert-mapping" title="Swap light and dark clays">Invert</button>
       </div>
     </details>
-    <h3 class="group">Palette</h3>
-    <div class="list presets" id="palette-presets" role="radiogroup" aria-label="Palette"></div>
+    <h3 class="group scan-only">Palette</h3>
+    <div class="list presets scan-only" id="palette-presets" role="radiogroup" aria-label="Palette"></div>
+    <p class="note" id="palette-note" hidden></p>
     <details id="edit-clays">
       <summary>Edit clays</summary>
       <div class="swatch-head" aria-hidden="true"><span>Clay</span><span>Shrinkage</span></div>
+      <p class="note">Shrinkage bar: scribe a 100 mm line on a wet bar, fire it, and enter the fired length. The measured value replaces the typical one.</p>
       <ul class="swatches" id="swatch-list"></ul>
       <button class="btn" id="add-swatch">Add clay</button>
     </details>
@@ -269,6 +275,35 @@
     <div class="row wide"><span class="label">Jitter</span><label class="switch"><input type="checkbox" role="switch" data-key="pattern.jitter"><span class="track" aria-hidden="true"></span><span class="switch-text">Hand-laid look</span></label></div>
   </section>
 
+  <section class="panel ui" id="panel-seams" hidden role="dialog" aria-labelledby="ph-seams" tabindex="-1">
+    <header class="ph"><div><h2 id="ph-seams">Seams</h2><p class="lede">Lines where two clays meet. The bronze glaze goes here.</p></div><button class="x" data-icon="close" aria-label="Close"></button></header>
+    <div class="row wide"><span class="label">Show</span><label class="switch"><input type="checkbox" role="switch" data-key="seams.show"><span class="track" aria-hidden="true"></span><span class="switch-text">Bronze seams on the cane and pattern</span></label></div>
+    <div class="seams-on">
+      <div class="row wide"><span class="label">Seams</span>
+        <div class="seg" role="radiogroup" aria-label="Which seams" id="seam-mode">
+          <button data-seams="all" role="radio">All boundaries</button><button data-seams="pairs" role="radio">Chosen pairs</button>
+        </div>
+      </div>
+      <ul class="pairs" id="seam-pairs" aria-label="Clay pairs"></ul>
+      <div class="row wide"><label for="seam-coil" title="A raised coil pressed along the seams at leather-hard. 0 for none.">Raised coil</label><span class="unit"><input type="number" id="seam-coil" data-key="seams.coil" min="0" max="10" step="0.5"><span>mm</span></span></div>
+      <div id="seam-figures"></div>
+    </div>
+  </section>
+
+  <section class="panel ui" id="panel-finish" hidden role="dialog" aria-labelledby="ph-finish" tabindex="-1">
+    <header class="ph"><div><h2 id="ph-finish">Finishes</h2><p class="lede">Glaze or surface for each clay. Preview colours are approximate.</p></div><button class="x" data-icon="close" aria-label="Close"></button></header>
+    <div class="row wide"><span class="label">Show</span><label class="switch"><input type="checkbox" role="switch" data-key="finish.show"><span class="track" aria-hidden="true"></span><span class="switch-text">Preview on the cane and pattern</span></label></div>
+    <ul class="finish-list" id="finish-list" aria-label="Finish for each clay"></ul>
+    <h3 class="group">Paint</h3>
+    <div class="row wide"><label for="paint-finish">Brush</label><select id="paint-finish"></select></div>
+    <div class="row"><label for="paint-size">Brush size</label><input type="range" id="paint-size" min="2" max="40" step="1" value="10"><output id="paint-size-out">10 px</output></div>
+    <div class="buttons">
+      <button class="btn" id="paint-toggle" aria-pressed="false" title="Paint on the flat cane view (p)">Paint on the cane</button>
+      <button class="btn quiet" id="paint-clear">Clear paint</button>
+    </div>
+    <div id="finish-figures"></div>
+  </section>
+
   <section class="panel ui" id="panel-build" hidden role="dialog" aria-labelledby="ph-build" tabindex="-1">
     <header class="ph"><div><h2 id="ph-build">Build sheet</h2><p class="lede">Weights, sizes and checks for making it.</p></div><button class="x" data-icon="close" aria-label="Close"></button></header>
     <div id="sheet"></div>
@@ -281,6 +316,7 @@
         <label title="Warn when the thinnest region after reduction is narrower than this">Warn below <span class="unit"><input type="number" data-key="cane.minReduced" min="0" max="20" step="0.1"><span>mm</span></span></label>
         <label>Wet density <span class="unit"><input type="number" data-key="cane.density" min="0.5" max="4" step="0.05"><span>g/cm³</span></span></label>
         <label>Waste <span class="unit"><input type="number" data-key="cane.waste" min="0" max="100" step="1"><span>%</span></span></label>
+        <label title="Warn when the shrinkage of the clays differs by more than this">Shrinkage limit <span class="unit"><input type="number" data-key="cane.shrinkLimit" min="0.5" max="3" step="0.1"><span>pts</span></span></label>
       </div>
     </details>
   </section>

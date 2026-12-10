@@ -13,7 +13,11 @@ import { histogram, initialThresholds, quantise, levelCounts } from '../cane/qua
 import { cleanup, smallestFeature, removeSmallRegions } from '../cane/morph.js';
 import { renderCane } from '../cane/render.js';
 import { defaultMapping } from '../cane/palette.js';
-import { computeSheet } from '../sheet/quantities.js';
+import { computeSheet, seamSheet } from '../sheet/quantities.js';
+import { outlineArea } from '../cane/outline.js';
+import { clayGrid, seamLines, touchingPairs } from '../cane/seams.js';
+import { FINISHES, finishGrid, finishSheet, finishWarnings, usage, usedPairs, finishColour, decodeMask, encodeMask, NO_OVERRIDE } from '../sheet/finish.js';
+import { drawSeams } from './seams-draw.js';
 
 export const STAGES = ['slice', 'crop', 'quant', 'clean', 'render', 'sheet', 'pattern'];
 
@@ -29,7 +33,7 @@ export function stageFor(key) {
   if (key.startsWith('outline.') || key === 'levels') return 'crop';
   if (key === 'thresholds') return 'quant';
   if (key.startsWith('clean.') || key === 'cane.size') return 'clean';
-  if (key === 'mapping' || key.startsWith('palette')) return 'render';
+  if (key === 'mapping' || key.startsWith('palette') || key.startsWith('seams.') || key.startsWith('finish.')) return 'render';
   if (key.startsWith('cane.')) return 'sheet';
   if (key.startsWith('pattern.')) return 'pattern';
   if (key === 'template') return 'clean';
@@ -43,7 +47,10 @@ export class App {
     /** Current source or null. */
     this.source = null;
     /** Derived data. */
-    this.d = { slice: null, crop: null, raw: null, labels: null, counts: [], smallest: null, sheet: null, caneImage: null };
+    this.d = { slice: null, crop: null, raw: null, labels: null, counts: [], smallest: null, sheet: null, caneImage: null, seams: null, finish: null };
+    /** Painted finish mask, finish index per pixel (NO_OVERRIDE elsewhere), or null. */
+    this.finishMask = null;
+    this.finishMaskText = '';
     this.G = 320;
     this.autoThresholds = true;
     this.keepParams = false;
@@ -92,6 +99,8 @@ export class App {
   changed(key) {
     if (key === 'levels') { this.autoThresholds = true; this.params.mapping = []; }
     if (key === 'palette') this.params.palette.preset = 'custom';
+    // Template parts that list masses follow the cane length, density and waste.
+    if (this.source && this.source.kind === 'template' && /^cane\.(length|density|waste)$/.test(key)) { this.invalidate('clean'); return; }
     this.invalidate(stageFor(key));
   }
 
@@ -147,12 +156,18 @@ export class App {
     s.ref = Math.max(...s.size);
     this.source = s;
     this.d.assembly = null;
+    // A painted mask belongs to one cane; a session brings its own.
+    if (!this.keepParams) this.params.finish.mask = '';
+    this.finishMask = null;
+    this.finishMaskText = null;
     if (!this.keepParams && s.kind === 'template') {
       // The template's own outline and clays, one clay per label.
       const p = this.params, t = s.template;
       Object.assign(p.outline, { shape: t.outline.shape, aspect: t.outline.aspect, rotation: 0, zoom: 1, ox: 0, oy: 0 });
       p.palette = { preset: 'custom', swatches: structuredClone(t.clays) };
       p.levels = t.clays.length;
+      p.finish = { show: false, byClay: t.clays.map(() => 'raw'), mask: '' };
+      p.seams = { show: !!t.seams, pairs: 'all', coil: p.seams.coil };
       p.mapping = t.clays.map((_, i) => i);
       p.thresholds = [];
       this.autoThresholds = false;
@@ -330,7 +345,10 @@ export class App {
   /** Draw a template's labels at the current outline and cane size. They need no clean-up. */
   templateLabels() {
     const s = this.source, p = this.params, G = this.G;
-    const r = s.template.generate(s.values, { G, size: p.cane.size, shape: p.outline.shape, aspect: p.outline.aspect });
+    const r = s.template.generate(s.values, {
+      G, size: p.cane.size, shape: p.outline.shape, aspect: p.outline.aspect,
+      length: p.cane.length, density: p.cane.density, waste: p.cane.waste,
+    });
     if (r.levels !== p.levels) {
       p.levels = r.levels;
       p.mapping = defaultMapping(p.levels, p.palette.swatches);
@@ -349,14 +367,75 @@ export class App {
     return this.params.mapping.map((i) => (sw[i] || sw[0]).colour);
   }
 
+  /** The painted finish mask, read from the session text when it changed. */
+  mask() {
+    const t = this.params.finish.mask;
+    if (t !== this.finishMaskText) {
+      this.finishMaskText = t;
+      this.finishMask = t ? decodeMask(t, this.G * this.G) : null;
+    }
+    return this.finishMask;
+  }
+
+  /** Store the painted mask in the parameters (after a brush stroke). */
+  saveMask() {
+    const m = this.finishMask;
+    const empty = !m || m.every((v) => v === NO_OVERRIDE);
+    this.params.finish.mask = empty ? '' : encodeMask(m);
+    this.finishMaskText = this.params.finish.mask;
+    if (empty) this.finishMask = null;
+  }
+
+  /** True when any clay or painted area has a finish other than raw. */
+  get hasFinish() {
+    const f = this.params.finish;
+    return f.byClay.some((id) => id !== 'raw') || !!f.mask || !!(this.finishMask && this.finishMask.some((v) => v !== NO_OVERRIDE));
+  }
+
   stage_render() {
     const l = this.d.labels;
     const cv = this.caneCanvas;
+    const p = this.params, G = this.G;
+    this.d.seams = null;
+    this.d.finish = null;
     if (!l) { cv.width = cv.height = 1; this.d.caneImage = null; return; }
-    const img = renderCane(l, this.G, this.G, this.colours(), { scale: 2 });
-    this.d.caneImage = img;
+    const sw = p.palette.swatches;
+    // One finish per clay, kept in step with the palette.
+    const by = p.finish.byClay;
+    if (by.length !== sw.length) p.finish.byClay = sw.map((_, i) => by[i] || 'raw');
+    const clays = clayGrid(l, p.mapping);
+    let img;
+    if (this.hasFinish) {
+      const fin = finishGrid(clays, p.finish.byClay, this.mask());
+      const pairs = usedPairs(usage(clays, fin));
+      this.d.finish = { clays, grid: fin, warnings: finishWarnings(sw, pairs) };
+    }
+    if (p.finish.show && this.d.finish) {
+      // Preview: draw each clay and finish pair as its own level.
+      const code = new Uint8Array(clays.length);
+      const fin = this.d.finish.grid;
+      for (let i = 0; i < code.length; i++) code[i] = clays[i] === 255 ? 255 : fin[i] * 8 + clays[i];
+      const colours = [];
+      for (let f = 0; f < FINISHES.length; f++) for (let c = 0; c < 8; c++) colours.push(finishColour((sw[c] || sw[0]).colour, f));
+      img = renderCane(code, G, G, colours, { scale: 2 });
+    } else {
+      img = renderCane(l, G, G, this.colours(), { scale: 2 });
+    }
     cv.width = img.width; cv.height = img.height;
-    cv.getContext('2d').putImageData(new ImageData(img.data, img.width, img.height), 0, 0);
+    const ctx = cv.getContext('2d');
+    ctx.putImageData(new ImageData(img.data, img.width, img.height), 0, 0);
+    if (p.seams.show) {
+      const valid = new Set(touchingPairs(clays, G, G).keys());
+      const pairs = p.seams.pairs === 'all' ? 'all' : p.seams.pairs.filter((k) => valid.has(k));
+      const lines = seamLines(l, p.mapping, G, pairs);
+      this.d.seams = { lines, pairs: valid };
+      const ratio = p.cane.size / p.cane.target;
+      // On screen: the coil width at reduced size, or a thin line when there is no coil.
+      const widthMm = (p.seams.coil > 0 ? p.seams.coil : 0.6) * ratio;
+      drawSeams(ctx, lines, img.width / G, Math.max(2.5, (widthMm / p.cane.size) * img.width));
+      img = ctx.getImageData(0, 0, img.width, img.height);
+    }
+    this.d.caneImage = img;
   }
 
   stage_sheet() {
@@ -376,7 +455,22 @@ export class App {
       minFeature: p.cane.minReduced,
       smallestPx: this.d.smallest ? this.d.smallest.width : null,
       grid: this.G,
+      shrinkLimit: p.cane.shrinkLimit,
     });
+    const sliceArea = outlineArea(p.outline.shape, p.cane.size, p.outline.aspect);
+    const sd = this.d.seams;
+    if (sd) {
+      sd.sheet = seamSheet({
+        lines: sd.lines, swatches: p.palette.swatches, grid: this.G, size: p.cane.size, target: p.cane.target,
+        sliceArea, coil: p.seams.coil, density: p.cane.density, waste: p.cane.waste,
+      });
+    }
+    const fd = this.d.finish;
+    if (fd) {
+      fd.sheet = finishSheet({
+        clays: fd.clays, finishes: fd.grid, G: this.G, size: p.cane.size, target: p.cane.target, sliceArea, swatches: p.palette.swatches,
+      });
+    }
   }
 
   /** Pattern drawing happens in the pattern view; this stage only signals it. */

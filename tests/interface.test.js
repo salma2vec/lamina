@@ -9,10 +9,10 @@ test('each step offers only the tools that act on it', () => {
   assert.deepEqual(toolsFor('section', 'volume'), ['plane', 'surface']);
   assert.deepEqual(toolsFor('section', 'mesh'), ['plane']);
   assert.deepEqual(toolsFor('section', 'image'), []);
-  assert.deepEqual(toolsFor('cane', 'volume'), ['clays', 'shape', 'clean', 'build']);
-  assert.deepEqual(toolsFor('pattern', 'mesh'), ['pattern', 'clays', 'build']);
-  assert.deepEqual(toolsFor('cane', 'template'), ['template', 'shape', 'build']);
-  assert.deepEqual(toolsFor('pattern', 'template'), ['template', 'shape', 'pattern', 'build']);
+  assert.deepEqual(toolsFor('cane', 'volume'), ['clays', 'shape', 'clean', 'seams', 'finish', 'build']);
+  assert.deepEqual(toolsFor('pattern', 'mesh'), ['pattern', 'clays', 'seams', 'finish', 'build']);
+  assert.deepEqual(toolsFor('cane', 'template'), ['template', 'clays', 'shape', 'seams', 'finish', 'build']);
+  assert.deepEqual(toolsFor('pattern', 'template'), ['template', 'shape', 'pattern', 'seams', 'finish', 'build']);
   assert.deepEqual(toolsFor('cane', null), []);
 });
 

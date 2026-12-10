@@ -12,14 +12,14 @@
  */
 export function toolsFor(mode, kind) {
   if (!kind) return [];
-  if (kind === 'template') return mode === 'pattern' ? ['template', 'shape', 'pattern', 'build'] : ['template', 'shape', 'build'];
+  if (kind === 'template') return mode === 'pattern' ? ['template', 'shape', 'pattern', 'seams', 'finish', 'build'] : ['template', 'clays', 'shape', 'seams', 'finish', 'build'];
   if (mode === 'section') {
     if (kind === 'volume') return ['plane', 'surface'];
     if (kind === 'mesh') return ['plane'];
     return [];
   }
-  if (mode === 'cane') return ['clays', 'shape', 'clean', 'build'];
-  return ['pattern', 'clays', 'build'];
+  if (mode === 'cane') return ['clays', 'shape', 'clean', 'seams', 'finish', 'build'];
+  return ['pattern', 'clays', 'seams', 'finish', 'build'];
 }
 
 /**
