@@ -101,7 +101,7 @@ export async function loadFiles(files, onProgress) {
     return { kind: 'session', name: list[0].name, session: obj };
   }
   const c = classifyFiles(list);
-  const name = c.kind === 'sequence' ? `${c.files[0].name} (+${c.files.length - 1})` : c.files[0].name;
+  const name = c.files.length > 1 ? `${c.files[0].name} (+${c.files.length - 1})` : c.files[0].name;
   if (c.kind === 'mesh') {
     const r = await runJob('volume-worker', { kind: 'mesh', format: c.format, files: c.files }, onProgress, true);
     return { kind: 'mesh', name, mesh: r.result.mesh, warning: r.result.warning || null };

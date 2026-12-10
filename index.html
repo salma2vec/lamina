@@ -386,7 +386,8 @@
 
 <div class="drop-veil" id="drop-veil" hidden>Drop to open</div>
 <div class="tip" id="tip" hidden></div>
-<input type="file" id="file-input" multiple hidden accept=".stl,.ply,.obj,.nrrd,.tif,.tiff,.png,.jpg,.jpeg,.webp,.json">
+<!-- No accept filter: DICOM series often have no file extension. -->
+<input type="file" id="file-input" multiple hidden>
 <input type="file" id="session-input" hidden accept=".json,application/json">
 <section id="print-sheet" aria-hidden="true"></section>
 <noscript><p class="noscript">Lamina needs JavaScript and ES modules.</p></noscript>

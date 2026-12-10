@@ -1,10 +1,11 @@
 /**
  * Decodes volume files and downsamples them to at most 256 voxels per side.
- * Messages in:  { job, kind: 'mesh'|'nrrd'|'tiff'|'sequence'|'image', format?, files: File[] }
+ * Messages in:  { job, kind: 'mesh'|'nrrd'|'tiff'|'sequence'|'image'|'dicom', format?, files: File[] }
  * Messages out: { job, type: 'progress', p, label } | { job, type: 'done', result } | { job, type: 'error', message }
  */
 import { parseNRRD } from '../src/io/nrrd.js';
 import { tiffPages, decodeTiffPage, tiffMeta } from '../src/io/tiff.js';
+import { parseDicomHeader, decodeFrame, frameBytes, sortSeries } from '../src/io/dicom.js';
 import { decodeImageGrey } from '../src/io/images.js';
 import { ext } from '../src/io/detect.js';
 import { VolumeBuilder, buildVolume, imageFromPlane } from '../src/volume/volume.js';
@@ -25,6 +26,7 @@ self.onmessage = async (e) => {
     else if (kind === 'tiff') result = await loadTIFF(files[0], progress);
     else if (kind === 'sequence') result = await loadSequence(files, progress);
     else if (kind === 'image') result = await loadImage(files[0], progress);
+    else if (kind === 'dicom') result = await loadDICOM(files, progress);
     else throw new Error(`Unknown volume kind "${kind}".`);
     const transfer = result.type === 'mesh' ? [result.mesh.positions.buffer, result.mesh.indices.buffer]
       : [result.type === 'volume' ? result.volume.data.buffer : result.image.data.buffer];
@@ -78,6 +80,67 @@ async function loadNRRD(file, progress) {
   progress(0.05, 'Downsampling');
   const volume = buildVolume(v.dims, v.data, v.spacing, MAX, (p) => progress(0.05 + p * 0.95, 'Downsampling'));
   return { type: 'volume', volume, sourceType: v.type };
+}
+
+/** Read a DICOM header, reading more of the file when the header is long. */
+async function dicomHeader(file) {
+  for (let n = 65536; ; n *= 8) {
+    const all = n >= file.size;
+    try {
+      return parseDicomHeader(await file.slice(0, all ? file.size : n).arrayBuffer(), all);
+    } catch (err) {
+      if (err.needMore && !all) continue;
+      throw new Error(`"${file.name}": ${err.message}`);
+    }
+  }
+}
+
+/** Read one frame of a DICOM file without loading the whole file. */
+async function dicomFrame(file, h, f) {
+  const size = frameBytes(h);
+  const start = h.pixelOffset + f * size;
+  if (start + size > file.size) throw new Error(`"${file.name}": the image data ends early. The file may be truncated.`);
+  return decodeFrame(await file.slice(start, start + size).arrayBuffer(), h);
+}
+
+/**
+ * A DICOM series (one slice per file) or one multi-frame file. Slices are
+ * read one at a time, so large scans stream through the downsampler.
+ */
+async function loadDICOM(files, progress) {
+  progress(0, 'Reading DICOM headers');
+  const items = [];
+  for (let i = 0; i < files.length; i++) {
+    items.push({ file: files[i], name: files[i].name, h: await dicomHeader(files[i]) });
+    if ((i & 15) === 0) progress(0.1 * (i / files.length), `Header ${i + 1} of ${files.length}`);
+  }
+  const h0 = items[0].h;
+  if (items.length === 1) {
+    const px = h0.spacing ? h0.spacing[1] : null;
+    if (h0.frames === 1) {
+      const plane = await dicomFrame(items[0].file, h0, 0);
+      return { type: 'image', image: asImage(plane, h0.cols, h0.rows), spacing: px };
+    }
+    const b = new VolumeBuilder(h0.cols, h0.rows, h0.frames, MAX);
+    for (let f = 0; f < h0.frames; f++) {
+      b.addSlice(f, await dicomFrame(items[0].file, h0, f));
+      if ((f & 3) === 0) progress(0.1 + 0.9 * (f / h0.frames), `Frame ${f + 1} of ${h0.frames}`);
+    }
+    const dz = h0.between || h0.thickness || px;
+    return { type: 'volume', volume: b.finish(h0.spacing ? [h0.spacing[1], h0.spacing[0], dz] : null) };
+  }
+  for (const it of items) {
+    if (it.h.rows !== h0.rows || it.h.cols !== h0.cols) throw new Error(`"${it.name}" is ${it.h.cols} × ${it.h.rows}; the first slice is ${h0.cols} × ${h0.rows}. Open one series at a time.`);
+    if (it.h.frames !== 1) throw new Error(`"${it.name}" holds ${it.h.frames} frames. Open a multi-frame file on its own.`);
+  }
+  const { order, spacing } = sortSeries(items);
+  const b = new VolumeBuilder(h0.cols, h0.rows, items.length, MAX);
+  for (let z = 0; z < order.length; z++) {
+    const it = items[order[z]];
+    b.addSlice(z, await dicomFrame(it.file, it.h, 0));
+    if ((z & 3) === 0) progress(0.1 + 0.9 * (z / order.length), `Slice ${z + 1} of ${order.length}`);
+  }
+  return { type: 'volume', volume: b.finish(spacing) };
 }
 
 /** Decode a TIFF page, naming the page in any error. */
