@@ -24,7 +24,7 @@ export const SPECIMENS = [
   {
     id: 'stromatolite',
     name: 'Stromatolite',
-    description: 'Microbial mat growth. Stacked domed laminae in branching columns, with sediment between.',
+    description: 'Microbial mat growth. Crinkly laminae stacked into domes and columns, sand between, a calcite vein across.',
     plane: { axis: 'xz', offset: 0, tiltA: 0, tiltB: 0 },
     crop: { zoom: 1.6, rotation: 0, ox: -5, oy: -12 },
     levels: 3,
@@ -266,63 +266,64 @@ const GENERATORS = {
     };
   },
 
-  stromatolite(seed) {
+  stromatolite(seed, N) {
     const rnd = mulberry32(seed * 151 + 3);
     const fbm = makeFbm(seed + 51, 3);
     const fine = makeNoise(seed + 52);
-    const base = -0.62;
-    const cols = [];
-    // Root columns rise from the basal mat; some branch into two.
-    const grow = (x, y, z0, s, dx, dy, depth) => {
-      const top = Math.min(0.92, z0 + 0.45 + rnd() * 0.8);
-      const split = depth < 2 && rnd() < 0.6 ? z0 + (top - z0) * (0.35 + rnd() * 0.3) : Infinity;
-      const z1 = Math.min(top, split);
-      cols.push({ x, y, z0, z1, s, dx, dy, cap: split === Infinity });
-      if (split !== Infinity) {
-        const ex = x + dx * (z1 - z0), ey = y + dy * (z1 - z0);
-        for (const side of [-1, 1]) {
-          const a = rnd() * Math.PI * 2;
-          grow(ex + side * Math.cos(a) * s * 0.35, ey + side * Math.sin(a) * s * 0.35, z1, s * 0.78, dx + side * Math.cos(a) * 0.35, dy + side * Math.sin(a) * 0.35, depth + 1);
-        }
-      }
-    };
-    // Roots on a jittered lattice so every section crosses several columns.
-    for (let gy = -2; gy <= 2; gy++) for (let gx = -2; gx <= 2; gx++) {
-      const x = gx * 0.42 + (gy & 1) * 0.21 + (rnd() - 0.5) * 0.12;
-      const y = gy * 0.4 + (rnd() - 0.5) * 0.12;
-      grow(x, y, base, 0.15 + rnd() * 0.06, (rnd() - 0.5) * 0.25, (rnd() - 0.5) * 0.25, 0);
+    const grain = makeNoise(seed + 53);
+    const base = -0.72;
+    // Dome centres on a jittered hex lattice.
+    const domes = [];
+    for (let gy = -3; gy <= 3; gy++) for (let gx = -3; gx <= 3; gx++) {
+      domes.push({ x: gx * 0.55 + (gy & 1) * 0.275 + (rnd() - 0.5) * 0.26, y: gy * 0.48 + (rnd() - 0.5) * 0.24, r: 0.2 + rnd() * 0.16 });
     }
+    // Dome field in 0..1 over the bedding plane: the highest bump at each point.
+    const dome = new Float32Array(N * N);
+    for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
+      const x = ((i + 0.5) / N) * 2 - 1, y = ((j + 0.5) / N) * 2 - 1;
+      let m = 0;
+      for (const d of domes) {
+        const q = ((x - d.x) ** 2 + (y - d.y) ** 2) / (d.r * d.r);
+        // Flat-topped bump: rounded crests, steep sides.
+        if (q < 6) m = Math.max(m, Math.exp(-(q ** 1.6)));
+      }
+      dome[j * N + i] = m + 0.05 * fbm(x * 4, y * 4, 0.37);
+    }
+    // Laminae in growth order: light carbonate and dark organic couplets,
+    // with an occasional bright band and a few mid-tone groups.
+    const t0 = [], tone = [];
+    for (let t = 0, k = 0; t < 3; k++) {
+      t0.push(t);
+      if (k % 2 === 0) { tone.push(rnd() < 0.16 ? 0.94 : rnd() < 0.3 ? 0.6 : 0.78); t += 0.05 + rnd() * 0.05; }
+      else { tone.push(rnd() < 0.5 ? 0.22 : 0.42); t += 0.025 + rnd() * 0.03; }
+    }
+    const STEP = 0.002, lut = new Float32Array(Math.ceil(3 / STEP));
+    for (let i = 0, k = 0; i < lut.length; i++) { while (k + 1 < t0.length && t0[k + 1] <= i * STEP) k++; lut[i] = tone[k]; }
+    const toneAt = (t) => lut[Math.max(0, Math.min(lut.length - 1, Math.floor(t / STEP)))];
+    const RELIEF = 0.8;
     return {
-      slice(z) {
-        return cols.map((c) => {
-          if (z < c.z0 - 0.02 || z > c.z1 + 0.15) return null;
-          const t = z - c.z0;
-          // Rounded cap: the column narrows above its top.
-          const over = Math.max(0, z - c.z1);
-          const r = c.cap ? c.s * Math.sqrt(Math.max(0, 1 - (over / 0.15) ** 2)) : (z > c.z1 ? 0 : c.s);
-          if (r <= 0.005) return null;
-          return { x: c.x + c.dx * t, y: c.y + c.dy * t, r };
-        }).filter(Boolean);
-      },
-      at(x, y, z, act) {
-        let col = z < base ? 1 : 0;
-        for (const c of act) {
-          const d = hyp(x - c.x, y - c.y) / c.r;
-          if (d < 1.1) col = Math.max(col, 1 - smooth(0.9, 1.02, d));
-        }
-        // Laminae follow a dome height field over the columns.
-        let dome = 0;
-        for (const c of act) {
-          const d2 = ((x - c.x) ** 2 + (y - c.y) ** 2) / (c.r * c.r);
-          if (d2 < 4) dome = Math.max(dome, Math.exp(-d2 * 1.3) * c.r * 0.9);
-        }
-        const m = col;
-        const sediment = m < 1 ? 0.2 + 0.07 * fbm(x * 8, y * 8, z * 8) : 0;
-        if (m <= 0) return sediment;
-        const T = z - dome + 0.03 * fbm(x * 3, y * 3, z * 1.5);
-        const lam = Math.sin((T / 0.14) * 2 * Math.PI) + 0.35 * Math.sin((T / 0.065) * 2 * Math.PI + 1.7);
-        const laminae = 0.64 + 0.22 * Math.tanh(lam * 2) + 0.03 * fine(x * 10, y * 10, z * 16);
-        return sediment * (1 - m) + laminae * m;
+      at(x, y, z) {
+        const i = Math.max(0, Math.min(N - 1, Math.floor(((x + 1) / 2) * N)));
+        const j = Math.max(0, Math.min(N - 1, Math.floor(((y + 1) / 2) * N)));
+        const D = dome[j * N + i];
+        // Flat laminated mat under the domes.
+        if (z < base) return toneAt(2.2 + (base - z) * 0.9 + 0.01 * fine(x * 18, y * 18, z * 4));
+        // Growth time: laminae are level sets, thicker over the crests.
+        let t = (z - base) / (1 + RELIEF * D);
+        t += 0.015 * fine(x * 24, y * 24, t * 9) + 0.022 * fbm(x * 6, y * 6, t * 3);
+        // Sandy sediment fills the troughs as the domes grow into columns, and buries the top.
+        const trough = 0.5 * smooth(0.25, 1.1, t);
+        const edge = D - trough;
+        const sand = 0.34 + 0.07 * grain(x * 38, y * 38, z * 38) + 0.04 * fbm(x * 9, y * 9, z * 9);
+        if (t > 1.3 || edge < 0) return sand;
+        let v = toneAt(t);
+        // Small voids (fenestrae) in the light laminae.
+        if (v > 0.7 && grain(x * 15 + 7, y * 15, z * 15) > 0.66) v = 0.3;
+        // A calcite vein cuts across everything.
+        const vein = 0.6 * x - 0.24 * y + 0.76 * z - 0.12 + 0.03 * fbm(x * 5, y * 5, z * 5);
+        if (Math.abs(vein) < 0.02 * (1 + 0.6 * fine(x * 9, y * 9, z * 9))) v = 0.97;
+        // Soft contact with the sediment.
+        return edge < 0.02 ? sand + (v - sand) * (edge / 0.02) : v;
       },
     };
   },
