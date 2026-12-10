@@ -829,7 +829,7 @@ app.on('source', (s) => {
   }
   Object.keys(dirty).forEach((k) => { dirty[k] = true; });
   refreshView(true, false);
-  primaryKey = '';
+  primaryKey = null;
   updateTools();
   panels.place();
 });
@@ -1001,7 +1001,8 @@ function showWelcome(on) {
   $('#app').inert = on;
   if (on) {
     welcomeReturn = document.activeElement;
-    $('#welcome-start').focus();
+    // The card itself takes focus, so Tab reaches the first choice without a ring showing at once.
+    $('.welcome').focus();
   } else {
     store.set(WELCOME_KEY, '1');
     if (welcomeReturn && welcomeReturn.focus && document.contains(welcomeReturn)) welcomeReturn.focus({ preventScroll: true });

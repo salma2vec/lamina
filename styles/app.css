@@ -91,7 +91,7 @@ svg.i { width: 20px; height: 20px; display: block; fill: none; stroke: currentCo
   background: #0f0e0d; color: var(--ink); border: 1px solid var(--line-2);
   font-size: 12.5px; white-space: nowrap;
 }
-.tip .k { color: var(--ink-3); margin-left: 4px; }
+.tip .k { color: var(--ink-3); }
 
 /* ---------- Caption, status and errors (top left) ---------- */
 
@@ -410,6 +410,7 @@ details[open] > summary { margin-bottom: 6px; }
 }
 @keyframes card-in { from { opacity: 0; transform: translateY(8px); } }
 .welcome .x { position: absolute; top: 14px; right: 14px; margin: 0; }
+.welcome:focus { outline: none; }
 .welcome h1 { margin: 0 0 6px; font-size: 30px; line-height: 1.15; }
 .welcome-line { margin: 0 0 22px; color: var(--ink-2); font-size: 15px; line-height: 1.45; }
 .welcome .steps-intro { margin-bottom: 26px; }
