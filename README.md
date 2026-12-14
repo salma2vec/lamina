@@ -6,7 +6,6 @@ I made Lamina for my own ceramics: nerikomi pieces built from fossil structure, 
 
 ![Diagenesis visual reference: stratified pale vessels, fossil chambers and smoke-darkened surfaces](assets/diagenesis-study.webp)
 
-*Diagenesis / visual reference supplied by Salma. An artistic direction, not a record of built or fired pieces.*
 
 ## Diagenesis / Strata, Shell + Ash
 
