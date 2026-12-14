@@ -1,7 +1,7 @@
 /** Digital topology for material labels: 4-connected material / 8-connected complement. */
 export function validateGrid(labels, width, height) {
-  if (!Number.isInteger(width) || !Number.isInteger(height) || width < 1 || height < 1 || width * height > 65536)
-    throw new RangeError('Grid must contain 1..65536 pixels.');
+  if (!Number.isInteger(width) || !Number.isInteger(height) || width < 1 || height < 1 || width * height > 262144)
+    throw new RangeError('Grid must contain 1..262144 pixels.');
   if (!labels || labels.length !== width * height) throw new RangeError('Grid dimensions differ from labels.');
   for (const value of labels) if (!Number.isInteger(value) || !((value >= 0 && value < 6) || value === 255))
     throw new RangeError('Material labels must be 0..5 or 255 (outside).');

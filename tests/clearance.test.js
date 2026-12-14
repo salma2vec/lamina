@@ -32,3 +32,16 @@ test('erosion scales with calibration and does not infer unsampled thresholds',(
   assert.throws(()=>erosionProfile(labels,3,3,[1,1]));
   assert.equal(erosionProfile(labels,3,3,[0,1],{maxChecks:1}).status,'unknown');
 });
+test('bounded hierarchy agrees with exhaustive segment distances on structured and irregular labels',()=>{
+  for(let seed=0;seed<8;seed++) {
+    let s=seed+1;const labels=Uint8Array.from({length:256},()=>{s=(1664525*s+1013904223)>>>0;return (s>>>20)%3;});
+    const options={pixelWidthMM:.7,pixelHeightMM:1.3};
+    const fast=clearanceField(labels,16,16,options),slow=clearanceField(labels,16,16,{...options,method:'scan'});
+    assert.deepEqual([...fast.clearanceMM],[...slow.clearanceMM]);assert.ok(fast.checks<slow.checks);
+  }
+});
+test('the app-sized solid cane stays within the distance budget',()=>{
+  const labels=new Uint8Array(320*320).fill(1),r=clearanceField(labels,320,320);
+  assert.equal(r.status,'complete');assert.equal(r.clearanceMM[160*320+160],159.5);
+  assert.ok(r.checks<r.requiredChecks/10);
+});

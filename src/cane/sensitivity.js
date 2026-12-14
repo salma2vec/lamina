@@ -13,6 +13,7 @@ export function segmentationSensitivity(values,w,h,scenarios,{mask=null,radiiMM=
   const changed=new Uint16Array(w*h),rows=[];let baseline=null,remaining=maxChecks;
   for(const scenario of scenarios) {
     const {id,thresholds,pixelWidthMM=1,pixelHeightMM=1}=scenario;
+    if([pixelWidthMM,pixelHeightMM].some(v=>!Number.isFinite(v)||v<=0||v>1e6))throw new RangeError('Invalid perturbation calibration.');
     if(typeof id!=='string'||!id.trim()||id.length>80||!Array.isArray(thresholds)||thresholds.length<1||thresholds.length>5||thresholds.some((t,i)=>!Number.isFinite(t)||t<=0||t>=1||(i&&t<=thresholds[i-1])))
       throw new RangeError('Invalid perturbation identifier or thresholds.');
     const labels=quantise(values,thresholds,mask);validateGrid(labels,w,h);
