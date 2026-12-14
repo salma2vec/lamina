@@ -36,6 +36,12 @@
     </section>
 
     <p id="save-status" class="status" role="status" aria-live="polite"></p>
+    <section id="save-conflict" class="notice" hidden aria-labelledby="conflict-heading">
+      <h2 id="conflict-heading">Two tabs have different records</h2>
+      <p>This tab keeps its own edits in memory. Export a copy before choosing which version to save.</p>
+      <button id="load-other-copy">Load the saved version</button>
+      <button id="keep-this-copy">Save this tab instead</button>
+    </section>
     <section id="recovery" class="notice" hidden aria-labelledby="recovery-heading">
       <h2 id="recovery-heading">Keep the existing notebook safe</h2>
       <p id="recovery-message"></p>
@@ -67,6 +73,7 @@
         <h2 id="bars-heading" tabindex="-1">Start with six bars</h2>
         <p>Two bars each for the base clay and two variants. Measure the same marks wet, dry and fired. Keep the batch, direction and firing ID with the lengths.</p>
         <div id="bar-list" class="table-wrap"></div>
+        <details><summary>Record shared bar-study conditions</summary><div id="bar-plan" class="fields two"></div></details>
         <details class="comparison"><summary>Compare two bars at the same wet span</summary>
           <div class="fields three">
             <label>First bar<select id="compare-a"></select></label>

@@ -1,5 +1,9 @@
 MIT License
 
+This license covers the code and documentation. The supplied visual reference
+assets/diagenesis-study.webp is excluded; see assets/README.md. Vendored code
+retains its separately documented licenses.
+
 Copyright (c) 2026 Salma Shaik
 
 Permission is hereby granted, free of charge, to any person obtaining a copy

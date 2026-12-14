@@ -1,7 +1,7 @@
 import {COMPONENTS, CONES, GROUPS, createNotebook, parseNotebook, sampleState, serializeNotebook, validateNotebook} from './notebook.js';
 import {coldFit, planInsert, shrinkage} from './measurements.js';
 import {appendStage, benchCards, compareSamples, notebookProgress, sampleFiring, stageState} from './records.js';
-import {DESIGN_KEY, loadNotebook, saveNotebook} from './storage.js';
+import {DESIGN_KEY, STORAGE_KEY, loadNotebook, saveNotebook} from './storage.js';
 
 const $ = selector => document.querySelector(selector);
 function element(tag, text = '', attrs = {}) {
@@ -16,8 +16,10 @@ function say(message, error = false) {
 }
 let storage;
 try { storage = window.localStorage; } catch { /* loadNotebook reports unavailable storage. */ }
-const loaded = loadNotebook(storage);
+let loaded = loadNotebook(storage);
 let notebook = loaded.notebook;
+let expectedRaw = loaded.raw;
+let unsaved = false;
 let currentStep = 'bars';
 let currentGroup = 'BURN';
 let currentSample = 'DGN-BAR-01';
@@ -38,14 +40,18 @@ function validEditing() {
 }
 
 function persist() {
-  const saved = saveNotebook(storage, notebook);
+  const saved = saveNotebook(storage, notebook, expectedRaw);
+  unsaved = !saved.ok;
+  if (saved.ok) { expectedRaw = saved.raw; $('#save-conflict').hidden = true; }
+  if (saved.conflict) $('#save-conflict').hidden = false;
   say(saved.ok ? 'Saved in this browser. Export a notebook copy for backup.' : `Changes are in this tab only. Export a backup; browser saving failed: ${saved.message}`, !saved.ok);
 }
 
 /** One labelled native control, with a data path understood by the input handler. */
 function field(parent, label, value, data, {type = 'text', choices = null, min, max, hint = '', wide = false, limit = 2000} = {}) {
-  const wrapper = element('label', label, wide ? {class: 'full'} : {});
+  const wrapper = element('label', '', wide ? {class: 'full'} : {});
   const id = `studio-field-${++fieldCounter}`;
+  wrapper.append(element('span', label, {id: `${id}-label`}));
   let input;
   if (choices) {
     input = element('select');
@@ -53,6 +59,7 @@ function field(parent, label, value, data, {type = 'text', choices = null, min, 
   } else if (type === 'textarea') input = element('textarea');
   else input = element('input', '', {type});
   input.id = id;
+  input.setAttribute('aria-labelledby', `${id}-label`);
   if (type === 'number') { input.step = 'any'; if (min != null) input.min = min; if (max != null) input.max = max; }
   else if (!choices && type !== 'date') input.maxLength = limit;
   input.value = value ?? '';
@@ -102,6 +109,10 @@ function renderGroupPlan() {
   field(box, 'Control / comparison condition', plan.control, {planField: 'control'}, {hint: 'Name the comparison you will actually make.'});
   field(box, 'Keep the same', plan.constants, {planField: 'constants'}, {type: 'textarea', hint: 'Body + batch, thickness, preparation, firing and placement as applicable.'});
   field(box, 'Tested recipe / studio schedule source', plan.source, {planField: 'source'}, {type: 'textarea', hint: 'A reference or notebook page. No recipe is supplied by Lamina.'});
+  const bars = notebook.groupPlans.find(g => g.id === 'BAR'), barBox = $('#bar-plan'); barBox.replaceChildren();
+  for (const [key, title] of [['question', 'Bar study question'], ['constants', 'Shared bar conditions'], ['control', 'Bar comparison / control'], ['source', 'Bar study source']]) {
+    field(barBox, title, bars[key], {planField: key, planGroup: 'BAR'}, {type: 'textarea'});
+  }
 }
 
 function renderSample() {
@@ -276,7 +287,7 @@ document.addEventListener('input', event => {
     const value = input.type === 'number' ? input.value === '' ? null : Number(input.value) : input.value;
     const next = structuredClone(notebook);
     if (d.sampleField) next.samples.find(s => s.id === currentSample)[d.sampleField] = value;
-    else if (d.planField) next.groupPlans.find(g => g.id === currentGroup)[d.planField] = value;
+    else if (d.planField) next.groupPlans.find(g => g.id === (d.planGroup || currentGroup))[d.planField] = value;
     else if (d.componentField) next.components.find(c => c.id === currentComponent)[d.componentField] = value;
     else if (d.stageField) next.components.find(c => c.id === currentComponent).stages.find(s => s.id === d.stageId)[d.stageField] = value;
     else if (d.fitField) next.fit[d.fitField] = value;
@@ -336,6 +347,27 @@ $('#download-recovery').addEventListener('click', () => download(loaded.raw || '
 $('#new-notebook').addEventListener('click', () => {
   if (!window.confirm('Replace the saved text with a blank notebook? Download the saved text first if you need to recover it.')) return;
   notebook = createNotebook(); renderAll(); persist();
+});
+window.addEventListener('storage', event => {
+  if (event.key !== STORAGE_KEY || event.newValue === expectedRaw || !notebook) return;
+  $('#save-conflict').hidden = false;
+  say('Another tab changed the saved notebook. This tab has kept its own version; choose which copy to keep.', true);
+});
+$('#load-other-copy').addEventListener('click', () => {
+  if (!validEditing()) return;
+  if (!window.confirm('Load the saved version and discard this tab’s edits? Export this tab first to keep both.')) return;
+  loaded = loadNotebook(storage);
+  if (!loaded.notebook) { say(`The other saved version cannot be loaded: ${loaded.message}. This tab is unchanged.`, true); return; }
+  notebook = loaded.notebook; expectedRaw = loaded.raw; unsaved = false;
+  $('#save-conflict').hidden = true; renderAll(); say('Loaded the saved version.');
+});
+$('#keep-this-copy').addEventListener('click', () => {
+  if (!notebook || !validEditing()) return;
+  try { expectedRaw = storage.getItem(STORAGE_KEY); persist(); }
+  catch (error) { say(`Could not save this version: ${error.message}`, true); }
+});
+window.addEventListener('beforeunload', event => {
+  if (unsaved || document.querySelector('[aria-invalid="true"]')) { event.preventDefault(); event.returnValue = ''; }
 });
 $('#accept-design').addEventListener('click', () => {
   if (!notebook || !validEditing()) return;

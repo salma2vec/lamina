@@ -2,6 +2,8 @@
 
 This guide tells you how to make a nerikomi cane from a Lamina build sheet. It also tells you how to test your clays, what the build-sheet numbers mean, and how to work safely.
 
+For the Diagenesis surface study, use the [Studio notebook](../studio.html) and its [route-specific guide](STUDIO.md). It keeps six measured bars, 24 surface samples and independent component firing histories. The build-sheet palette and finishes remain design previews; their defaults are not measurements or firing instructions.
+
 ## 1. Terms
 
 - **Nerikomi** (練り込み) is a Japanese method of building patterns from clays of different colours. The pattern runs through a block of clay, like a millefiori glass cane. You cut thin slices from the block and assemble them into a piece. [1] The term came into common use in the 1970s. [1]
@@ -208,16 +210,13 @@ Thin, mature porcelain passes light. Nerikomi in porcelain shows the pattern in 
 
 A thick or opaque glaze covers the pattern. Many nerikomi pieces stay unglazed or have a very thin clear glaze. [4] Polish unglazed surfaces instead (2.6). If a surface must hold food or drink, use a tested clear glaze on that surface. Stained bodies are best avoided as food surfaces. [10]
 
-### 6.2 Copper red in an electric kiln
+### 6.2 Record a copper-red test as its own process
 
-Copper reds (sang-de-boeuf) usually need a reduction atmosphere. In an electric kiln, you can make reduction inside the glaze by adding silicon carbide (SiC). The SiC releases carbon that reduces the copper. [19][20]
+The sang-de-boeuf finish in the design view is a visual swatch. It does not choose a glaze recipe, atmosphere, cone or compatible body.
 
-- **Copper.** About 0.25% copper carbonate is enough, though more is often used. One cone 10 example uses 0.5% copper carbonate with 1% tin oxide. Tin helps the red. [19]
-- **Silicon carbide.** Reported additions are about 0.2% to 1%. A 1932 study used 0.3% copper carbonate and 1% SiC at cone 9. Other potters use ⅓ to ½%. [21] Use very fine SiC (800 mesh or finer). Coarse SiC causes bubbling. [21]
-- **Problems.** SiC causes blisters and pinholes. [19][20] The SiC is used up quickly, so fast firing is required. [20] Results are not consistent between kilns.
-- **Flow.** Copper reds run. Where they run off rims and edges, they turn white. [19]
+For Diagenesis, keep the low-fire atmospheric surface study distinct from the high-fire copper-red glaze study. Route B uses separate records for its body and insert; route C records a monolithic high-fired body. Enter the actual material specification, tested studio schedule, witness cones, peak temperature and observed result in [Studio](STUDIO.md). A colour preview cannot justify sending a burnished body through an insert's firing schedule.
 
-Use copper red as an accent on an area with no pattern, such as a rim, a foot, or the inside of a bowl. Do not glaze over the nerikomi pattern. Test on tiles first and fire on a cookie or waste slab to catch runs.
+The technical sources describe several copper-red mechanisms and process sensitivities. [19][20] Use those as reading for a specific tested body / glaze system. Earlier example additions are intentionally not presented here as a transferable recipe.
 
 ## 7. Studio safety
 

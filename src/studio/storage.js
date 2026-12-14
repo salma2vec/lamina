@@ -15,7 +15,14 @@ export function loadNotebook(storage) {
   }
 }
 
-export function saveNotebook(storage, notebook) {
-  try { storage.setItem(STORAGE_KEY, serializeNotebook(notebook)); return {ok: true}; }
+export function saveNotebook(storage, notebook, expectedRaw) {
+  try {
+    if (expectedRaw !== undefined && storage.getItem(STORAGE_KEY) !== expectedRaw) {
+      return {ok: false, conflict: true, message: 'Another tab changed the saved notebook. Export this tab before choosing which copy to keep.'};
+    }
+    const raw = serializeNotebook(notebook);
+    storage.setItem(STORAGE_KEY, raw);
+    return {ok: true, raw};
+  }
   catch (error) { return {ok: false, message: error.message}; }
 }

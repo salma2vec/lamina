@@ -69,3 +69,12 @@ test('saved data reloads without depending on a server', () => {
   assert.equal(loadNotebook(storage).status, 'new'); assert.equal(saveNotebook(storage, n).ok, true);
   assert.equal(loadNotebook(storage).notebook.samples[0].wetMM, 100);
 });
+test('a stale tab cannot overwrite a newer saved record', () => {
+  const data = new Map(); const storage = {getItem: k => data.get(k) ?? null, setItem: (k, v) => data.set(k, v)};
+  const a = createNotebook(), b = createNotebook(); a.title = 'First tab'; b.title = 'Second tab';
+  const first = saveNotebook(storage, a, null); assert.equal(first.ok, true);
+  const stale = saveNotebook(storage, b, null);
+  assert.equal(stale.conflict, true); assert.equal(parseNotebook(data.get(STORAGE_KEY)).title, 'First tab');
+  const chosen = saveNotebook(storage, b, first.raw); assert.equal(chosen.ok, true);
+  assert.equal(parseNotebook(chosen.raw).title, 'Second tab');
+});

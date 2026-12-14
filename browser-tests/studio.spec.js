@@ -114,3 +114,24 @@ test('mobile notebook retains a bounded layout and labelled native controls', as
   await expect(page.locator('#fit-result')).toContainText('negative value is interference');
   await expect(page.locator('figcaption')).toHaveText('Diagenesis / visual reference supplied by Salma');
 });
+
+test('two open studio tabs surface a saved-version conflict before overwriting', async ({page, context}) => {
+  await page.goto('/studio.html');
+  const other = await context.newPage(); await other.goto('/studio.html');
+  await page.getByLabel('Study name', {exact: true}).fill('First tab');
+  await expect(other.locator('#save-conflict')).toBeVisible();
+  await other.getByLabel('Study name', {exact: true}).fill('Second tab');
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('lamina.studio.v1')).title)).toBe('First tab');
+  await other.getByRole('button', {name: 'Save this tab instead'}).click();
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('lamina.studio.v1')).title)).toBe('Second tab');
+  await expect(page.locator('#save-conflict')).toBeVisible();
+});
+
+test('retain a real browser overview with the supplied reference and empty measurements', async ({page}, testInfo) => {
+  await page.setViewportSize({width: 1440, height: 1050}); await page.goto('/studio.html');
+  await expect(page.locator('#bar-list tbody tr')).toHaveCount(6);
+  expect(await page.locator('figure img').evaluate(image => image.complete && image.naturalWidth === 1448)).toBe(true);
+  const path = testInfo.outputPath('studio-overview.png');
+  await page.screenshot({path});
+  await testInfo.attach('Studio overview', {path, contentType: 'image/png'});
+});
