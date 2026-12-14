@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Diagenesis / Lamina Studio</title>
+  <meta name="description" content="A local studio notebook for nerikomi test bars, a thirty-sample surface study and separate firing records.">
+  <meta name="theme-color" content="#eee7db">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles/studio.css">
+</head>
+<body>
+  <a class="skip" href="#workspace">Skip to the notebook</a>
+  <header class="site-header">
+    <a class="wordmark" href="./">lamina <span>/ studio</span></a>
+    <nav aria-label="Studio files">
+      <a href="./">Back to cane</a>
+      <button id="export-notebook">Export notebook</button>
+      <button id="import-notebook">Import notebook</button>
+      <input id="import-file" type="file" accept=".json,application/json" hidden>
+    </nav>
+  </header>
+  <main>
+    <section class="introduction" aria-labelledby="studio-heading">
+      <div>
+        <p class="eyebrow">A personal clay study / Salma</p>
+        <h1 id="studio-heading">Diagenesis</h1>
+        <p class="subtitle">Strata, shell + ash</p>
+        <p>I made Lamina for the point where a fossil section becomes something I can build in clay. This is the next part: keep the test bar, the surface and the firing together, so the piece grows from what I actually observe.</p>
+        <p class="muted">Pearl, conch pink, smoke and oxblood are the visual direction. The tests below begin blank.</p>
+      </div>
+      <figure>
+        <img src="assets/diagenesis-study.webp" width="1448" height="1086" alt="Visual reference: pale pink and smoky grey stratified vessels with fossil chambers, ribs and dark red accents on gallery plinths.">
+        <figcaption>Diagenesis / visual reference supplied by Salma</figcaption>
+      </figure>
+    </section>
+
+    <p id="save-status" class="status" role="status" aria-live="polite"></p>
+    <section id="recovery" class="notice" hidden aria-labelledby="recovery-heading">
+      <h2 id="recovery-heading">Keep the existing notebook safe</h2>
+      <p id="recovery-message"></p>
+      <button id="download-recovery">Download the saved text</button>
+      <button id="new-notebook">Start a blank notebook</button>
+    </section>
+    <section id="incoming-design" class="notice" hidden aria-labelledby="incoming-heading">
+      <h2 id="incoming-heading">Bring this cane into the study</h2>
+      <p id="incoming-name"></p>
+      <button id="accept-design">Use this design snapshot</button>
+      <button id="dismiss-design">Leave the notebook as it is</button>
+    </section>
+
+    <div id="workspace" tabindex="-1">
+      <section class="notebook-heading">
+        <label for="notebook-title">Study name</label>
+        <input id="notebook-title" maxlength="160" value="Diagenesis / Strata, Shell + Ash">
+        <p id="progress-summary"></p>
+        <div id="design-summary"></div>
+      </section>
+      <nav class="steps" aria-label="Studio steps">
+        <button data-step="bars" aria-pressed="true">1 / Measure clay</button>
+        <button data-step="matrix" aria-pressed="false">2 / Study surfaces</button>
+        <button data-step="firings" aria-pressed="false">3 / Record firings</button>
+        <button data-step="fit" aria-pressed="false">4 / Fit separate parts</button>
+      </nav>
+
+      <section id="step-bars" class="step" aria-labelledby="bars-heading">
+        <h2 id="bars-heading" tabindex="-1">Start with six bars</h2>
+        <p>Two bars each for the base clay and two variants. Measure the same marks wet, dry and fired. Keep the batch, direction and firing ID with the lengths.</p>
+        <div id="bar-list" class="table-wrap"></div>
+        <details class="comparison"><summary>Compare two bars at the same wet span</summary>
+          <div class="fields three">
+            <label>First bar<select id="compare-a"></select></label>
+            <label>Second bar<select id="compare-b"></select></label>
+            <label>Comparison wet span (mm)<input id="compare-span" type="number" min="0.001" max="1000000" step="any" value="100"></label>
+          </div>
+          <div id="comparison-result" class="readout" aria-live="polite"></div>
+          <p class="muted">A small difference is not a compatibility pass. Record the actual joined test, cracks and warping.</p>
+        </details>
+      </section>
+
+      <section id="step-matrix" class="step" hidden aria-labelledby="matrix-heading">
+        <h2 id="matrix-heading" tabindex="-1">Thirty samples, one change at a time</h2>
+        <p>Six bars + six surface groups of four. Each surface group has two conditions and two repeats. Set the control and what stays the same before making the samples; no treatment recipe is prefilled.</p>
+        <label for="group-select">Study group</label><select id="group-select"></select>
+        <div id="group-plan" class="fields two"></div>
+        <div id="sample-list" class="table-wrap"></div>
+      </section>
+
+      <section id="sample-editor" class="editor" aria-labelledby="sample-heading">
+        <header><div><p class="eyebrow" id="sample-condition"></p><h2 id="sample-heading"></h2></div><span class="badge" id="sample-state"></span></header>
+        <div id="sample-fields"></div>
+        <div id="measurement-readout" class="readout" aria-live="polite"></div>
+        <p id="sample-link" class="muted"></p>
+      </section>
+
+      <section id="step-firings" class="step" hidden aria-labelledby="firings-heading">
+        <h2 id="firings-heading" tabindex="-1">Keep each route and component separate</h2>
+        <p>A is a burnished saggar body. B pairs that body with a separately fired copper-red insert. C is a monolithic high-fired body. Exploring one route does not copy its schedule into another.</p>
+        <label for="component-select">Component</label><select id="component-select"></select>
+        <p id="component-description" class="muted"></p>
+        <div id="component-fields" class="fields two"></div>
+        <div id="stage-list"></div>
+        <button id="add-stage">Add a firing stage to this component</button>
+        <p class="muted">Cone records heatwork; peak temperature records a different measurement. Keep leading zeros, such as 06. No temperature or cone is suggested.</p>
+      </section>
+
+      <section id="step-fit" class="step" hidden aria-labelledby="fit-heading">
+        <h2 id="fit-heading" tabindex="-1">Measure before a cold fit</h2>
+        <p>For route B, measure the fired opening and the separately fired insert. These round-diameter calculations describe clearance; check ovality and the actual joint by hand.</p>
+        <div id="fit-fields" class="fields two"></div>
+        <div id="fit-result" class="readout" aria-live="polite"></div>
+      </section>
+
+      <section class="print-actions" aria-labelledby="print-heading">
+        <h2 id="print-heading">Take it to the bench</h2>
+        <label for="print-group">Cards to print</label><select id="print-group"></select>
+        <button id="print-cards">Print bench cards</button>
+        <p class="muted">Blank fields leave writing space. Export a JSON copy to carry the notebook to another browser or keep a backup.</p>
+      </section>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <p>Saved in this browser / no account or upload. Colour swatches express an idea; the notebook records what happened.</p>
+    <p><a href="docs/STUDIO.md">Studio guide + reading</a> / <a href="docs/STUDIO_MEASUREMENTS.md">How the measurements work</a> / <a href="./">Design a cane</a></p>
+  </footer>
+  <section id="bench-cards" aria-label="Printable bench cards"></section>
+  <noscript><p>This local notebook needs JavaScript. The reference image and linked studio guide remain readable.</p></noscript>
+  <script type="module" src="src/studio/ui.js"></script>
+</body>
+</html>

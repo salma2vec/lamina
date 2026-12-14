@@ -43,6 +43,7 @@
     <button class="tb" data-panel="specimens" data-icon="specimens" data-label="Fossils" data-tip="Study volumes"></button>
     <button class="tb" data-panel="templates" data-icon="templates" data-label="Templates" data-tip="Cane templates"></button>
     <button class="tb" id="tb-today" data-icon="today" data-label="Today" data-tip="Today's practice" data-key-hint="t"></button>
+    <button class="tb" id="tb-studio" data-icon="build" data-label="Studio" data-tip="Open the Diagenesis studio notebook"></button>
     <button class="tb" data-panel="export" data-icon="export" data-label="Export" data-tip="Export and print" data-key-hint="e"></button>
     <button class="tb" data-panel="help" data-icon="help" data-label="Help" data-tip="How Lamina works" data-key-hint="?"></button>
   </nav>
@@ -149,6 +150,7 @@
       <p>Drag to turn the object. Scroll or pinch to zoom. Double-click to frame it. In Section, drag the plane to move it.</p>
       <p>The tall slider on the left holds the control you change most in each step. The tools on the right hold the rest, and change with the step.</p>
       <p><b>Today</b> is a timed practice: design a cane for a section by hand, then compare it with Lamina's.</p>
+      <p><b>Studio</b> keeps measured clay bars, a thirty-sample surface study and separate firing records. Send the current cane from its build sheet, or open a blank notebook.</p>
     </div>
     <h3 class="group">Keys</h3>
     <ul class="keys">
@@ -310,6 +312,7 @@
   <section class="panel ui" id="panel-build" hidden role="dialog" aria-labelledby="ph-build" tabindex="-1">
     <header class="ph"><div><h2 id="ph-build">Build sheet</h2><p class="lede">Weights, sizes and checks for making it.</p></div><button class="x" data-icon="close" aria-label="Close"></button></header>
     <div id="sheet"></div>
+    <button class="btn" id="studio-design">Send this cane to Studio</button>
     <details id="build-inputs">
       <summary>Sizes and clay</summary>
       <div class="inputs">

@@ -26,6 +26,8 @@ import { LAYOUTS, ALTERNATIONS } from './pattern/tile.js';
 import { PRESETS, defaultMapping } from './cane/palette.js';
 import { fromSession } from './state.js';
 import { TEMPLATES, getTemplate, defaultValues, cleanValues } from './templates/index.js';
+import { captureDesign } from './studio/notebook.js';
+import { DESIGN_KEY } from './studio/storage.js';
 
 const query = new URLSearchParams(location.search);
 const still = ['section', 'cane', 'pattern'].includes(query.get('still')) ? query.get('still') : null;
@@ -117,6 +119,20 @@ function progress(p, label) {
 }
 $('#error-dismiss').addEventListener('click', () => showError(''));
 $('#error-open').addEventListener('click', () => { showError(''); $('#file-input').click(); });
+
+// Keep the design viewport open while recording physical work in a separate tab.
+$('#tb-studio').addEventListener('click', () => window.open('studio.html', '_blank', 'noopener'));
+$('#studio-design').addEventListener('click', () => {
+  try {
+    const snapshot = captureDesign(app.params, app.source);
+    sessionStorage.setItem(DESIGN_KEY, JSON.stringify(snapshot));
+    // A same-origin child receives a copy of sessionStorage. Removing opener after
+    // opening preserves that deliberate handoff without sharing a live app object.
+    const studio = window.open('studio.html', '_blank');
+    if (studio) { studio.opener = null; sessionStorage.removeItem(DESIGN_KEY); }
+    else toast('Allow the Studio tab to open, then send the cane again.');
+  } catch (error) { showError(`The Studio snapshot could not be saved: ${error.message}`); }
+});
 
 /* ---------- Modes and views ---------- */
 
