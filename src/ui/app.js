@@ -11,6 +11,7 @@ import { cropSlice } from '../cane/crop.js';
 import { outlineMask } from '../cane/outline.js';
 import { histogram, initialThresholds, quantise, levelCounts } from '../cane/quantise.js';
 import { cleanup, smallestFeature, removeSmallRegions } from '../cane/morph.js';
+import { checkTopologyChange } from '../cane/topology-check.js';
 import { renderCane } from '../cane/render.js';
 import { defaultMapping } from '../cane/palette.js';
 import { computeSheet, seamSheet } from '../sheet/quantities.js';
@@ -328,6 +329,7 @@ export class App {
   stage_clean() {
     const raw = this.d.raw;
     const p = this.params, G = this.G;
+    this.d.topologyCheck = null;
     if (this.source && this.source.kind === 'template') { this.templateLabels(); return; }
     if (!raw) { this.d.labels = null; this.d.counts = []; this.d.smallest = null; return; }
     const minWidth = p.clean.minFeature / (p.cane.size / G);
@@ -340,6 +342,14 @@ export class App {
     } else {
       this.d.labels = cleanup(raw, G, G, o);
       this.d.smallest = smallestFeature(this.d.labels, G, G);
+    }
+    if (p.clean.preserveTopology) {
+      if (this.roughClean) { this.d.labels = raw.slice(); this.d.smallest = null; }
+      else {
+        this.d.topologyCheck = checkTopologyChange(raw, this.d.labels, G, G);
+        if (!this.d.topologyCheck.valid) this.d.labels = raw.slice();
+        this.d.smallest = smallestFeature(this.d.labels, G, G);
+      }
     }
     this.d.counts = levelCounts(this.d.labels, p.levels);
   }

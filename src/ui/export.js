@@ -7,6 +7,18 @@ import { printSheetHTML } from '../sheet/print.js';
 import { renderCane } from '../cane/render.js';
 import { toSession } from '../state.js';
 import { drawPattern } from './pattern-texture.js';
+import { clearanceSVG } from '../sheet/clearance-svg.js';
+
+export function boundaryStudyInWorker(payload) {
+  return new Promise((resolve,reject)=>{
+    const worker=new Worker(new URL('../cane/study-worker.js',import.meta.url),{type:'module'});
+    const timer=setTimeout(()=>{worker.terminate();reject(new Error('Boundary study exceeded 60 seconds.'));},60000);
+    const finish=()=>{clearTimeout(timer);worker.terminate();};
+    worker.onmessage=event=>{finish();event.data.ok?resolve(event.data.report):reject(new Error(event.data.error));};
+    worker.onerror=event=>{finish();reject(new Error(event.message||'Boundary study worker failed.'));};
+    worker.postMessage(payload);
+  });
+}
 
 function ready(app) {
   if (!app.source || !app.d.labels || !app.d.sheet) throw new Error('Load a source first.');
@@ -106,6 +118,14 @@ export async function runExport(kind, app, ctx) {
     return 'Session saved.';
   }
   ready(app);
+  if (kind === 'boundary-study' || kind === 'clearance-svg') {
+    const report=await boundaryStudyInWorker({labels:Array.from(app.d.labels),width:app.G,height:app.G,
+      pixelWidthMM:app.params.cane.size/app.G,pixelHeightMM:app.params.cane.size/app.G,
+      probeRadiusMM:app.params.clean.minFeature/2,colours:app.colours()});
+    if(kind==='boundary-study')download(new Blob([JSON.stringify(report,null,2)],{type:'application/json'}),`${base}-boundary-study.json`);
+    else download(new Blob([clearanceSVG(report,{title:title(app)})],{type:'image/svg+xml'}),`${base}-clearance.svg`);
+    return `Boundary study saved; ${report.optimization.verification.edits} checked edits. Clearance ${report.clearance.status}.`;
+  }
   if (kind === 'svg') {
     const { svg } = svgFor(app, true);
     download(new Blob([svg], { type: 'image/svg+xml' }), `${base}-cane-1to1.svg`);

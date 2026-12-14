@@ -182,6 +182,9 @@ export function warnings(app) {
   const s = app.d.sheet, p = app.params.cane;
   const out = [];
   if (!s) return out;
+  if (app.d.topologyCheck && !app.d.topologyCheck.valid) {
+    out.push(el('p', { class: 'warn', text: 'Clean-up would change a material component or hole. The original section is retained. Export a boundary study to inspect a checked alternative.' }));
+  }
   if (s.clays.length === 1 && app.params.levels > 1) {
     out.push(el('p', { class: 'warn', text: `Only one clay is left after clean-up: the structure is finer than the ${fx(app.params.clean.minFeature, 1)} mm minimum feature. Zoom in on the section, or lower the minimum feature.` }));
   }

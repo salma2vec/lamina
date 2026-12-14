@@ -127,6 +127,8 @@
       <button data-export="svg" title="Cane cross-section at true size, in millimetres, with key and a 100 mm ruler"><span class="item"><span>Cane SVG</span><span>1:1</span></span></button>
       <button data-export="png-cane"><span class="item"><span>Cane PNG</span><span></span></span></button>
       <button data-export="png-pattern"><span class="item"><span>Pattern PNG</span><span></span></span></button>
+      <button data-export="boundary-study"><span class="item"><span>Boundary study</span><span>JSON</span></span></button>
+      <button data-export="clearance-svg"><span class="item"><span>Clearance map</span><span>SVG</span></span></button>
     </div>
     <h3 class="group">Print</h3>
     <div class="print-row">
@@ -250,6 +252,7 @@
 
   <section class="panel ui" id="panel-clean" hidden role="dialog" aria-labelledby="ph-clean" tabindex="-1">
     <header class="ph"><div><h2 id="ph-clean">Clean-up</h2><p class="lede">Merges details too thin to build.</p></div><button class="x" data-icon="close" aria-label="Close"></button></header>
+    <div class="row wide"><span class="label">Structure</span><label class="switch"><input type="checkbox" role="switch" data-key="clean.preserveTopology"><span class="track" aria-hidden="true"></span><span class="switch-text">Preserve material components + holes</span></label></div>
     <div class="row"><label for="clean-min" title="Regions narrower than this, at build size, merge into their neighbours. Removes specks and fills pinholes.">Min. feature</label><input type="range" id="clean-min" data-key="clean.minFeature" min="0" max="8" step="0.1"><output data-out="clean.minFeature" data-unit="mm"></output></div>
     <details>
       <summary>More</summary>
