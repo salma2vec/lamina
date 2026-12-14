@@ -925,6 +925,7 @@ $('#session-input').addEventListener('change', async (e) => {
 
 async function doExport(kind) {
   panels.close(false);
+  if (kind === 'boundary-study' || kind === 'clearance-svg') toast('Computing the boundary study; the canvas remains available.');
   try {
     const msg = await runExport(kind, app, { pickSession: () => $('#session-input').click() });
     if (msg) toast(msg);

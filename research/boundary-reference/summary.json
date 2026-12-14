@@ -1,0 +1,2451 @@
+{
+  "schemaVersion": 1,
+  "cases": [
+    {
+      "name": "ring-speck-0",
+      "width": 16,
+      "height": 16,
+      "initialTopology": [
+        {
+          "label": 0,
+          "components": 2,
+          "holes": 2,
+          "euler": 0,
+          "areaPixels": 176,
+          "componentAreas": [
+            175,
+            1
+          ]
+        },
+        {
+          "label": 1,
+          "components": 2,
+          "holes": 1,
+          "euler": 1,
+          "areaPixels": 80,
+          "componentAreas": [
+            1,
+            79
+          ]
+        }
+      ],
+      "initialEnergy": 1000,
+      "checked": {
+        "energy": 910,
+        "edits": 3,
+        "status": "blocked",
+        "topology": true,
+        "verified": {
+          "valid": true,
+          "edits": 3,
+          "initialEnergy": 1000,
+          "finalEnergy": 910,
+          "partitionPixels": 6960,
+          "scope": "checked monotone trace and component correspondence; termination/global optimum are not certified"
+        }
+      },
+      "unconstrained": {
+        "energy": 770,
+        "edits": 5,
+        "status": "stationary",
+        "topology": false
+      },
+      "majority": {
+        "topology": false
+      },
+      "erosion": {
+        "status": "complete",
+        "profiles": [
+          {
+            "label": 0,
+            "baselineComponents": 2,
+            "firstSampledSplitRadiusMM": 0.75,
+            "firstSampledExtinctionRadiusMM": 0.75,
+            "steps": [
+              {
+                "radiusMM": 0,
+                "components": 2,
+                "survivingCenters": 176,
+                "splitParents": 0,
+                "extinctParents": 0,
+                "componentSizes": [
+                  175,
+                  1
+                ]
+              },
+              {
+                "radiusMM": 0.5,
+                "components": 2,
+                "survivingCenters": 176,
+                "splitParents": 0,
+                "extinctParents": 0,
+                "componentSizes": [
+                  175,
+                  1
+                ]
+              },
+              {
+                "radiusMM": 0.75,
+                "components": 2,
+                "survivingCenters": 61,
+                "splitParents": 1,
+                "extinctParents": 1,
+                "componentSizes": [
+                  24,
+                  37
+                ]
+              },
+              {
+                "radiusMM": 1.5,
+                "components": 2,
+                "survivingCenters": 61,
+                "splitParents": 0,
+                "extinctParents": 0,
+                "componentSizes": [
+                  24,
+                  37
+                ]
+              }
+            ]
+          },
+          {
+            "label": 1,
+            "baselineComponents": 2,
+            "firstSampledSplitRadiusMM": null,
+            "firstSampledExtinctionRadiusMM": 0.75,
+            "steps": [
+              {
+                "radiusMM": 0,
+                "components": 2,
+                "survivingCenters": 80,
+                "splitParents": 0,
+                "extinctParents": 0,
+                "componentSizes": [
+                  1,
+                  79
+                ]
+              },
+              {
+                "radiusMM": 0.5,
+                "components": 2,
+                "survivingCenters": 80,
+                "splitParents": 0,
+                "extinctParents": 0,
+                "componentSizes": [
+                  1,
+                  79
+                ]
+              },
+              {
+                "radiusMM": 0.75,
+                "components": 1,
+                "survivingCenters": 36,
+                "splitParents": 0,
+                "extinctParents": 1,
+                "componentSizes": [
+                  36
+                ]
+              },
+              {
+                "radiusMM": 1.5,
+                "components": 1,
+                "survivingCenters": 36,
+                "splitParents": 0,
+                "extinctParents": 0,
+                "componentSizes": [
+                  36
+                ]
+              }
+            ]
+          }
+        ],
+        "calibration": {
+          "pixelWidthMM": 1,
+          "pixelHeightMM": 1
+        },
+        "checks": 2715,
+        "scope": "4-connected surviving pixel centers at listed radii; sampled fragmentation evidence, not a continuous minimum-feature guarantee"
+      }
+    },
+    {
+      "name": "ring-speck-1",
+      "width": 16,
+      "height": 16,
+      "initialTopology": [
+        {
+          "label": 0,
+          "components": 2,
+          "holes": 2,
+          "euler": 0,
+          "areaPixels": 176,
+          "componentAreas": [
+            175,
+            1
+          ]
+        },
+        {
+          "label": 1,
+          "components": 2,
+          "holes": 1,
+          "euler": 1,
+          "areaPixels": 80,
+          "componentAreas": [
+            1,
+            79
+          ]
+        }
+      ],
+      "initialEnergy": 1000,
+      "checked": {
+        "energy": 910,
+        "edits": 3,
+        "status": "blocked",
+        "topology": true,
+        "verified": {
+          "valid": true,
+          "edits": 3,
+          "initialEnergy": 1000,
+          "finalEnergy": 910,
+          "partitionPixels": 6960,
+          "scope": "checked monotone trace and component correspondence; termination/global optimum are not certified"
+        }
+      },
+      "unconstrained": {
+        "energy": 770,
+        "edits": 5,
+        "status": "stationary",
+        "topology": false
+      },
+      "majority": {
+        "topology": false
+      },
+      "erosion": {
+        "status": "complete",
+        "profiles": [
+          {
+            "label": 0,
+            "baselineComponents": 2,
+            "firstSampledSplitRadiusMM": null,
+            "firstSampledExtinctionRadiusMM": 0.75,
+            "steps": [
+              {
+                "radiusMM": 0,
+                "components": 2,
+                "survivingCenters": 176,
+                "splitParents": 0,
+                "extinctParents": 0,
+                "componentSizes": [
+                  175,
+                  1
+                ]
+              },
+              {
+                "radiusMM": 0.5,
+                "components": 2,
+                "survivingCenters": 176,
+                "splitParents": 0,
+                "extinctParents": 0,
+                "componentSizes": [
+                  175,
+                  1
+                ]
+              },
+              {
+                "radiusMM": 0.75,
+                "components": 1,
+                "survivingCenters": 64,
+                "splitParents": 0,
+                "extinctParents": 1,
+                "componentSizes": [
+                  64
+                ]
+              },
+              {
+                "radiusMM": 1.5,
+                "components": 1,
+                "survivingCenters": 64,
+                "splitParents": 0,
+                "extinctParents": 0,
+                "componentSizes": [
+                  64
+                ]
+              }
+            ]
+          },
+          {
+            "label": 1,
+            "baselineComponents": 2,
+            "firstSampledSplitRadiusMM": null,
+            "firstSampledExtinctionRadiusMM": 0.75,
+            "steps": [
+              {
+                "radiusMM": 0,
+                "components": 2,
+                "survivingCenters": 80,
+                "splitParents": 0,
+                "extinctParents": 0,
+                "componentSizes": [
+                  1,
+                  79
+                ]
+              },
+              {
+                "radiusMM": 0.5,
+                "components": 2,
+                "survivingCenters": 80,
+                "splitParents": 0,
+                "extinctParents": 0,
+                "componentSizes": [
+                  1,
+                  79
+                ]
+              },
+              {
+                "radiusMM": 0.75,
+                "components": 1,
+                "survivingCenters": 36,
+                "splitParents": 0,
+                "extinctParents": 1,
+                "componentSizes": [
+                  36
+                ]
+              },
+              {
+                "radiusMM": 1.5,
+                "components": 1,
+                "survivingCenters": 36,
+                "splitParents": 0,
+                "extinctParents": 0,
+                "componentSizes": [
+                  36
+                ]
+              }
+            ]
+          }
+        ],
+        "calibration": {
+          "pixelWidthMM": 1,
+          "pixelHeightMM": 1
+        },
+        "checks": 2757,
+        "scope": "4-connected surviving pixel centers at listed radii; sampled fragmentation evidence, not a continuous minimum-feature guarantee"
+      }
+    },
+    {
+      "name": "ring-speck-2",
+      "width": 16,
+      "height": 16,
+      "initialTopology": [
+        {
+          "label": 0,
+          "components": 2,
+          "holes": 1,
+          "euler": 1,
+          "areaPixels": 176,
+          "componentAreas": [
+            175,
+            1
+          ]
+        },
+        {
+          "label": 1,
+          "components": 1,
+          "holes": 1,
+          "euler": 0,
+          "areaPixels": 80,
+          "componentAreas": [
+            80
+          ]
+        }
+      ],
+      "initialEnergy": 920,
+      "checked": {
+        "energy": 830,
+        "edits": 3,
+        "status": "blocked",
+        "topology": true,
+        "verified": {
+          "valid": true,
+          "edits": 3,
+          "initialEnergy": 920,
+          "finalEnergy": 830,
+          "partitionPixels": 6960,
+          "scope": "checked monotone trace and component correspondence; termination/global optimum are not certified"
+        }
+      },
+      "unconstrained": {
+        "energy": 760,
+        "edits": 4,
+        "status": "stationary",
+        "topology": false
+      },
+      "majority": {
+        "topology": false
+      },
+      "erosion": {
+        "status": "complete",
+        "profiles": [
+          {
+            "label": 0,
+            "baselineComponents": 2,
+            "firstSampledSplitRadiusMM": null,
+            "firstSampledExtinctionRadiusMM": 0.75,
+            "steps": [
+              {
+                "radiusMM": 0,
+                "components": 2,
+                "survivingCenters": 176,
+                "splitParents": 0,
+                "extinctParents": 0,
+                "componentSizes": [
+                  175,
+                  1
+                ]
+              },
+              {
+                "radiusMM": 0.5,
+                "components": 2,
+                "survivingCenters": 176,
+                "splitParents": 0,
+                "extinctParents": 0,
+                "componentSizes": [
+                  175,
+                  1
+                ]
+              },
+              {
+                "radiusMM": 0.75,
+                "components": 1,
+                "survivingCenters": 69,
+                "splitParents": 0,
+                "extinctParents": 1,
+                "componentSizes": [
+                  69
+                ]
+              },
+              {
+                "radiusMM": 1.5,
+                "components": 1,
+                "survivingCenters": 69,
+                "splitParents": 0,
+                "extinctParents": 0,
+                "componentSizes": [
+                  69
+                ]
+              }
+            ]
+          },
+          {
+            "label": 1,
+            "baselineComponents": 1,
+            "firstSampledSplitRadiusMM": null,
+            "firstSampledExtinctionRadiusMM": null,
+            "steps": [
+              {
+                "radiusMM": 0,
+                "components": 1,
+                "survivingCenters": 80,
+                "splitParents": 0,
+                "extinctParents": 0,
+                "componentSizes": [
+                  80
+                ]
+              },
+              {
+                "radiusMM": 0.5,
+                "components": 1,
+                "survivingCenters": 80,
+                "splitParents": 0,
+                "extinctParents": 0,
+                "componentSizes": [
+                  80
+                ]
+              },
+              {
+                "radiusMM": 0.75,
+                "components": 1,
+                "survivingCenters": 37,
+                "splitParents": 0,
+                "extinctParents": 0,
+                "componentSizes": [
+                  37
+                ]
+              },
+              {
+                "radiusMM": 1.5,
+                "components": 1,
+                "survivingCenters": 37,
+                "splitParents": 0,
+                "extinctParents": 0,
+                "componentSizes": [
+                  37
+                ]
+              }
+            ]
+          }
+        ],
+        "calibration": {
+          "pixelWidthMM": 1,
+          "pixelHeightMM": 1
+        },
+        "checks": 2727,
+        "scope": "4-connected surviving pixel centers at listed radii; sampled fragmentation evidence, not a continuous minimum-feature guarantee"
+      }
+    },
+    {
+      "name": "ring-speck-3",
+      "width": 16,
+      "height": 16,
+      "initialTopology": [
+        {
+          "label": 0,
+          "components": 2,
+          "holes": 2,
+          "euler": 0,
+          "areaPixels": 176,
+          "componentAreas": [
+            175,
+            1
+          ]
+        },
+        {
+          "label": 1,
+          "components": 2,
+          "holes": 1,
+          "euler": 1,
+          "areaPixels": 80,
+          "componentAreas": [
+            1,
+            79
+          ]
+        }
+      ],
+      "initialEnergy": 1000,
+      "checked": {
+        "energy": 910,
+        "edits": 3,
+        "status": "blocked",
+        "topology": true,
+        "verified": {
+          "valid": true,
+          "edits": 3,
+          "initialEnergy": 1000,
+          "finalEnergy": 910,
+          "partitionPixels": 6960,
+          "scope": "checked monotone trace and component correspondence; termination/global optimum are not certified"
+        }
+      },
+      "unconstrained": {
+        "energy": 770,
+        "edits": 5,
+        "status": "stationary",
+        "topology": false
+      },
+      "majority": {
+        "topology": false
+      },
+      "erosion": {
+        "status": "complete",
+        "profiles": [
+          {
+            "label": 0,
+            "baselineComponents": 2,
+            "firstSampledSplitRadiusMM": 0.75,
+            "firstSampledExtinctionRadiusMM": 0.75,
+            "steps": [
+              {
+                "radiusMM": 0,
+                "components": 2,
+                "survivingCenters": 176,
+                "splitParents": 0,
+                "extinctParents": 0,
+                "componentSizes": [
+                  175,
+                  1
+                ]
+              },
+              {
+                "radiusMM": 0.5,
+                "components": 2,
+                "survivingCenters": 176,
+                "splitParents": 0,
+                "extinctParents": 0,
+                "componentSizes": [
+                  175,
+                  1
+                ]
+              },
+              {
+                "radiusMM": 0.75,
+                "components": 2,
+                "survivingCenters": 64,
+                "splitParents": 1,
+                "extinctParents": 1,
+                "componentSizes": [
+                  46,
+                  18
+                ]
+              },
+              {
+                "radiusMM": 1.5,
+                "components": 2,
+                "survivingCenters": 64,
+                "splitParents": 0,
+                "extinctParents": 0,
+                "componentSizes": [
+                  46,
+                  18
+                ]
+              }
+            ]
+          },
+          {
+            "label": 1,
+            "baselineComponents": 2,
+            "firstSampledSplitRadiusMM": null,
+            "firstSampledExtinctionRadiusMM": 0.75,
+            "steps": [
+              {
+                "radiusMM": 0,
+                "components": 2,
+                "survivingCenters": 80,
+                "splitParents": 0,
+                "extinctParents": 0,
+                "componentSizes": [
+                  1,
+                  79
+                ]
+              },
+              {
+                "radiusMM": 0.5,
+                "components": 2,
+                "survivingCenters": 80,
+                "splitParents": 0,
+                "extinctParents": 0,
+                "componentSizes": [
+                  1,
+                  79
+                ]
+              },
+              {
+                "radiusMM": 0.75,
+                "components": 1,
+                "survivingCenters": 36,
+                "splitParents": 0,
+                "extinctParents": 1,
+                "componentSizes": [
+                  36
+                ]
+              },
+              {
+                "radiusMM": 1.5,
+                "components": 1,
+                "survivingCenters": 36,
+                "splitParents": 0,
+                "extinctParents": 0,
+                "componentSizes": [
+                  36
+                ]
+              }
+            ]
+          }
+        ],
+        "calibration": {
+          "pixelWidthMM": 1,
+          "pixelHeightMM": 1
+        },
+        "checks": 2794,
+        "scope": "4-connected surviving pixel centers at listed radii; sampled fragmentation evidence, not a continuous minimum-feature guarantee"
+      }
+    },
+    {
+      "name": "ring-speck-4",
+      "width": 16,
+      "height": 16,
+      "initialTopology": [
+        {
+          "label": 0,
+          "components": 2,
+          "holes": 1,
+          "euler": 1,
+          "areaPixels": 176,
+          "componentAreas": [
+            175,
+            1
+          ]
+        },
+        {
+          "label": 1,
+          "components": 1,
+          "holes": 1,
+          "euler": 0,
+          "areaPixels": 80,
+          "componentAreas": [
+            80
+          ]
+        }
+      ],
+      "initialEnergy": 960,
+      "checked": {
+        "energy": 840,
+        "edits": 4,
+        "status": "blocked",
+        "topology": true,
+        "verified": {
+          "valid": true,
+          "edits": 4,
+          "initialEnergy": 960,
+          "finalEnergy": 840,
+          "partitionPixels": 9280,
+          "scope": "checked monotone trace and component correspondence; termination/global optimum are not certified"
+        }
+      },
+      "unconstrained": {
+        "energy": 770,
+        "edits": 5,
+        "status": "stationary",
+        "topology": false
+      },
+      "majority": {
+        "topology": false
+      },
+      "erosion": {
+        "status": "complete",
+        "profiles": [
+          {
+            "label": 0,
+            "baselineComponents": 2,
+            "firstSampledSplitRadiusMM": null,
+            "firstSampledExtinctionRadiusMM": 0.75,
+            "steps": [
+              {
+                "radiusMM": 0,
+                "components": 2,
+                "survivingCenters": 176,
+                "splitParents": 0,
+                "extinctParents": 0,
+                "componentSizes": [
+                  175,
+                  1
+                ]
+              },
+              {
+                "radiusMM": 0.5,
+                "components": 2,
+                "survivingCenters": 176,
+                "splitParents": 0,
+                "extinctParents": 0,
+                "componentSizes": [
+                  175,
+                  1
+                ]
+              },
+              {
+                "radiusMM": 0.75,
+                "components": 1,
+                "survivingCenters": 68,
+                "splitParents": 0,
+                "extinctParents": 1,
+                "componentSizes": [
+                  68
+                ]
+              },
+              {
+                "radiusMM": 1.5,
+                "components": 1,
+                "survivingCenters": 68,
+                "splitParents": 0,
+                "extinctParents": 0,
+                "componentSizes": [
+                  68
+                ]
+              }
+            ]
+          },
+          {
+            "label": 1,
+            "baselineComponents": 1,
+            "firstSampledSplitRadiusMM": null,
+            "firstSampledExtinctionRadiusMM": null,
+            "steps": [
+              {
+                "radiusMM": 0,
+                "components": 1,
+                "survivingCenters": 80,
+                "splitParents": 0,
+                "extinctParents": 0,
+                "componentSizes": [
+                  80
+                ]
+              },
+              {
+                "radiusMM": 0.5,
+                "components": 1,
+                "survivingCenters": 80,
+                "splitParents": 0,
+                "extinctParents": 0,
+                "componentSizes": [
+                  80
+                ]
+              },
+              {
+                "radiusMM": 0.75,
+                "components": 1,
+                "survivingCenters": 36,
+                "splitParents": 0,
+                "extinctParents": 0,
+                "componentSizes": [
+                  36
+                ]
+              },
+              {
+                "radiusMM": 1.5,
+                "components": 1,
+                "survivingCenters": 36,
+                "splitParents": 0,
+                "extinctParents": 0,
+                "componentSizes": [
+                  36
+                ]
+              }
+            ]
+          }
+        ],
+        "calibration": {
+          "pixelWidthMM": 1,
+          "pixelHeightMM": 1
+        },
+        "checks": 2808,
+        "scope": "4-connected surviving pixel centers at listed radii; sampled fragmentation evidence, not a continuous minimum-feature guarantee"
+      }
+    },
+    {
+      "name": "ring-speck-5",
+      "width": 16,
+      "height": 16,
+      "initialTopology": [
+        {
+          "label": 0,
+          "components": 2,
+          "holes": 1,
+          "euler": 1,
+          "areaPixels": 177,
+          "componentAreas": [
+            176,
+            1
+          ]
+        },
+        {
+          "label": 1,
+          "components": 1,
+          "holes": 1,
+          "euler": 0,
+          "areaPixels": 79,
+          "componentAreas": [
+            79
+          ]
+        }
+      ],
+      "initialEnergy": 920,
+      "checked": {
+        "energy": 830,
+        "edits": 3,
+        "status": "blocked",
+        "topology": true,
+        "verified": {
+          "valid": true,
+          "edits": 3,
+          "initialEnergy": 920,
+          "finalEnergy": 830,
+          "partitionPixels": 6960,
+          "scope": "checked monotone trace and component correspondence; termination/global optimum are not certified"
+        }
+      },
+      "unconstrained": {
+        "energy": 760,
+        "edits": 4,
+        "status": "stationary",
+        "topology": false
+      },
+      "majority": {
+        "topology": false
+      },
+      "erosion": {
+        "status": "complete",
+        "profiles": [
+          {
+            "label": 0,
+            "baselineComponents": 2,
+            "firstSampledSplitRadiusMM": null,
+            "firstSampledExtinctionRadiusMM": 0.75,
+            "steps": [
+              {
+                "radiusMM": 0,
+                "components": 2,
+                "survivingCenters": 177,
+                "splitParents": 0,
+                "extinctParents": 0,
+                "componentSizes": [
+                  176,
+                  1
+                ]
+              },
+              {
+                "radiusMM": 0.5,
+                "components": 2,
+                "survivingCenters": 177,
+                "splitParents": 0,
+                "extinctParents": 0,
+                "componentSizes": [
+                  176,
+                  1
+                ]
+              },
+              {
+                "radiusMM": 0.75,
+                "components": 1,
+                "survivingCenters": 70,
+                "splitParents": 0,
+                "extinctParents": 1,
+                "componentSizes": [
+                  70
+                ]
+              },
+              {
+                "radiusMM": 1.5,
+                "components": 1,
+                "survivingCenters": 70,
+                "splitParents": 0,
+                "extinctParents": 0,
+                "componentSizes": [
+                  70
+                ]
+              }
+            ]
+          },
+          {
+            "label": 1,
+            "baselineComponents": 1,
+            "firstSampledSplitRadiusMM": null,
+            "firstSampledExtinctionRadiusMM": null,
+            "steps": [
+              {
+                "radiusMM": 0,
+                "components": 1,
+                "survivingCenters": 79,
+                "splitParents": 0,
+                "extinctParents": 0,
+                "componentSizes": [
+                  79
+                ]
+              },
+              {
+                "radiusMM": 0.5,
+                "components": 1,
+                "survivingCenters": 79,
+                "splitParents": 0,
+                "extinctParents": 0,
+                "componentSizes": [
+                  79
+                ]
+              },
+              {
+                "radiusMM": 0.75,
+                "components": 1,
+                "survivingCenters": 36,
+                "splitParents": 0,
+                "extinctParents": 0,
+                "componentSizes": [
+                  36
+                ]
+              },
+              {
+                "radiusMM": 1.5,
+                "components": 1,
+                "survivingCenters": 36,
+                "splitParents": 0,
+                "extinctParents": 0,
+                "componentSizes": [
+                  36
+                ]
+              }
+            ]
+          }
+        ],
+        "calibration": {
+          "pixelWidthMM": 1,
+          "pixelHeightMM": 1
+        },
+        "checks": 2806,
+        "scope": "4-connected surviving pixel centers at listed radii; sampled fragmentation evidence, not a continuous minimum-feature guarantee"
+      }
+    },
+    {
+      "name": "ring-speck-6",
+      "width": 16,
+      "height": 16,
+      "initialTopology": [
+        {
+          "label": 0,
+          "components": 2,
+          "holes": 1,
+          "euler": 1,
+          "areaPixels": 176,
+          "componentAreas": [
+            175,
+            1
+          ]
+        },
+        {
+          "label": 1,
+          "components": 1,
+          "holes": 1,
+          "euler": 0,
+          "areaPixels": 80,
+          "componentAreas": [
+            80
+          ]
+        }
+      ],
+      "initialEnergy": 960,
+      "checked": {
+        "energy": 840,
+        "edits": 4,
+        "status": "blocked",
+        "topology": true,
+        "verified": {
+          "valid": true,
+          "edits": 4,
+          "initialEnergy": 960,
+          "finalEnergy": 840,
+          "partitionPixels": 9280,
+          "scope": "checked monotone trace and component correspondence; termination/global optimum are not certified"
+        }
+      },
+      "unconstrained": {
+        "energy": 770,
+        "edits": 5,
+        "status": "stationary",
+        "topology": false
+      },
+      "majority": {
+        "topology": false
+      },
+      "erosion": {
+        "status": "complete",
+        "profiles": [
+          {
+            "label": 0,
+            "baselineComponents": 2,
+            "firstSampledSplitRadiusMM": 0.75,
+            "firstSampledExtinctionRadiusMM": 0.75,
+            "steps": [
+              {
+                "radiusMM": 0,
+                "components": 2,
+                "survivingCenters": 176,
+                "splitParents": 0,
+                "extinctParents": 0,
+                "componentSizes": [
+                  175,
+                  1
+                ]
+              },
+              {
+                "radiusMM": 0.5,
+                "components": 2,
+                "survivingCenters": 176,
+                "splitParents": 0,
+                "extinctParents": 0,
+                "componentSizes": [
+                  175,
+                  1
+                ]
+              },
+              {
+                "radiusMM": 0.75,
+                "components": 2,
+                "survivingCenters": 67,
+                "splitParents": 1,
+                "extinctParents": 1,
+                "componentSizes": [
+                  52,
+                  15
+                ]
+              },
+              {
+                "radiusMM": 1.5,
+                "components": 2,
+                "survivingCenters": 67,
+                "splitParents": 0,
+                "extinctParents": 0,
+                "componentSizes": [
+                  52,
+                  15
+                ]
+              }
+            ]
+          },
+          {
+            "label": 1,
+            "baselineComponents": 1,
+            "firstSampledSplitRadiusMM": null,
+            "firstSampledExtinctionRadiusMM": null,
+            "steps": [
+              {
+                "radiusMM": 0,
+                "components": 1,
+                "survivingCenters": 80,
+                "splitParents": 0,
+                "extinctParents": 0,
+                "componentSizes": [
+                  80
+                ]
+              },
+              {
+                "radiusMM": 0.5,
+                "components": 1,
+                "survivingCenters": 80,
+                "splitParents": 0,
+                "extinctParents": 0,
+                "componentSizes": [
+                  80
+                ]
+              },
+              {
+                "radiusMM": 0.75,
+                "components": 1,
+                "survivingCenters": 36,
+                "splitParents": 0,
+                "extinctParents": 0,
+                "componentSizes": [
+                  36
+                ]
+              },
+              {
+                "radiusMM": 1.5,
+                "components": 1,
+                "survivingCenters": 36,
+                "splitParents": 0,
+                "extinctParents": 0,
+                "componentSizes": [
+                  36
+                ]
+              }
+            ]
+          }
+        ],
+        "calibration": {
+          "pixelWidthMM": 1,
+          "pixelHeightMM": 1
+        },
+        "checks": 2777,
+        "scope": "4-connected surviving pixel centers at listed radii; sampled fragmentation evidence, not a continuous minimum-feature guarantee"
+      }
+    },
+    {
+      "name": "ring-speck-7",
+      "width": 16,
+      "height": 16,
+      "initialTopology": [
+        {
+          "label": 0,
+          "components": 2,
+          "holes": 1,
+          "euler": 1,
+          "areaPixels": 176,
+          "componentAreas": [
+            175,
+            1
+          ]
+        },
+        {
+          "label": 1,
+          "components": 1,
+          "holes": 1,
+          "euler": 0,
+          "areaPixels": 80,
+          "componentAreas": [
+            80
+          ]
+        }
+      ],
+      "initialEnergy": 920,
+      "checked": {
+        "energy": 860,
+        "edits": 2,
+        "status": "blocked",
+        "topology": true,
+        "verified": {
+          "valid": true,
+          "edits": 2,
+          "initialEnergy": 920,
+          "finalEnergy": 860,
+          "partitionPixels": 4640,
+          "scope": "checked monotone trace and component correspondence; termination/global optimum are not certified"
+        }
+      },
+      "unconstrained": {
+        "energy": 790,
+        "edits": 3,
+        "status": "stationary",
+        "topology": false
+      },
+      "majority": {
+        "topology": false
+      },
+      "erosion": {
+        "status": "complete",
+        "profiles": [
+          {
+            "label": 0,
+            "baselineComponents": 2,
+            "firstSampledSplitRadiusMM": null,
+            "firstSampledExtinctionRadiusMM": 0.75,
+            "steps": [
+              {
+                "radiusMM": 0,
+                "components": 2,
+                "survivingCenters": 176,
+                "splitParents": 0,
+                "extinctParents": 0,
+                "componentSizes": [
+                  175,
+                  1
+                ]
+              },
+              {
+                "radiusMM": 0.5,
+                "components": 2,
+                "survivingCenters": 176,
+                "splitParents": 0,
+                "extinctParents": 0,
+                "componentSizes": [
+                  175,
+                  1
+                ]
+              },
+              {
+                "radiusMM": 0.75,
+                "components": 1,
+                "survivingCenters": 69,
+                "splitParents": 0,
+                "extinctParents": 1,
+                "componentSizes": [
+                  69
+                ]
+              },
+              {
+                "radiusMM": 1.5,
+                "components": 1,
+                "survivingCenters": 69,
+                "splitParents": 0,
+                "extinctParents": 0,
+                "componentSizes": [
+                  69
+                ]
+              }
+            ]
+          },
+          {
+            "label": 1,
+            "baselineComponents": 1,
+            "firstSampledSplitRadiusMM": null,
+            "firstSampledExtinctionRadiusMM": null,
+            "steps": [
+              {
+                "radiusMM": 0,
+                "components": 1,
+                "survivingCenters": 80,
+                "splitParents": 0,
+                "extinctParents": 0,
+                "componentSizes": [
+                  80
+                ]
+              },
+              {
+                "radiusMM": 0.5,
+                "components": 1,
+                "survivingCenters": 80,
+                "splitParents": 0,
+                "extinctParents": 0,
+                "componentSizes": [
+                  80
+                ]
+              },
+              {
+                "radiusMM": 0.75,
+                "components": 1,
+                "survivingCenters": 36,
+                "splitParents": 0,
+                "extinctParents": 0,
+                "componentSizes": [
+                  36
+                ]
+              },
+              {
+                "radiusMM": 1.5,
+                "components": 1,
+                "survivingCenters": 36,
+                "splitParents": 0,
+                "extinctParents": 0,
+                "componentSizes": [
+                  36
+                ]
+              }
+            ]
+          }
+        ],
+        "calibration": {
+          "pixelWidthMM": 1,
+          "pixelHeightMM": 1
+        },
+        "checks": 2795,
+        "scope": "4-connected surviving pixel centers at listed radii; sampled fragmentation evidence, not a continuous minimum-feature guarantee"
+      }
+    },
+    {
+      "name": "nerinea",
+      "width": 64,
+      "height": 64,
+      "initialTopology": [
+        {
+          "label": 0,
+          "components": 2,
+          "holes": 0,
+          "euler": 2,
+          "areaPixels": 531,
+          "componentAreas": [
+            265,
+            266
+          ]
+        },
+        {
+          "label": 1,
+          "components": 1,
+          "holes": 5,
+          "euler": -4,
+          "areaPixels": 1094,
+          "componentAreas": [
+            1094
+          ]
+        },
+        {
+          "label": 2,
+          "components": 10,
+          "holes": 0,
+          "euler": 10,
+          "areaPixels": 397,
+          "componentAreas": [
+            56,
+            58,
+            45,
+            44,
+            21,
+            62,
+            37,
+            32,
+            23,
+            19
+          ]
+        },
+        {
+          "label": 3,
+          "components": 2,
+          "holes": 0,
+          "euler": 2,
+          "areaPixels": 26,
+          "componentAreas": [
+            15,
+            11
+          ]
+        }
+      ],
+      "initialEnergy": 10640,
+      "checked": {
+        "energy": 9720,
+        "edits": 40,
+        "status": "stationary",
+        "topology": true,
+        "verified": {
+          "valid": true,
+          "edits": 40,
+          "initialEnergy": 10640,
+          "finalEnergy": 9720,
+          "partitionPixels": 2704640,
+          "scope": "checked monotone trace and component correspondence; termination/global optimum are not certified"
+        }
+      },
+      "unconstrained": {
+        "energy": 9720,
+        "edits": 40,
+        "status": "stationary",
+        "topology": true
+      },
+      "majority": {
+        "topology": true
+      },
+      "erosion": {
+        "status": "complete",
+        "profiles": [
+          {
+            "label": 0,
+            "baselineComponents": 2,
+            "firstSampledSplitRadiusMM": null,
+            "firstSampledExtinctionRadiusMM": null,
+            "steps": [
+              {
+                "radiusMM": 0,
+                "components": 2,
+                "survivingCenters": 531,
+                "splitParents": 0,
+                "extinctParents": 0,
+                "componentSizes": [
+                  265,
+                  266
+                ]
+              },
+              {
+                "radiusMM": 0.5,
+                "components": 2,
+                "survivingCenters": 531,
+                "splitParents": 0,
+                "extinctParents": 0,
+                "componentSizes": [
+                  265,
+                  266
+                ]
+              },
+              {
+                "radiusMM": 0.75,
+                "components": 2,
+                "survivingCenters": 252,
+                "splitParents": 0,
+                "extinctParents": 0,
+                "componentSizes": [
+                  126,
+                  126
+                ]
+              },
+              {
+                "radiusMM": 1.5,
+                "components": 2,
+                "survivingCenters": 252,
+                "splitParents": 0,
+                "extinctParents": 0,
+                "componentSizes": [
+                  126,
+                  126
+                ]
+              }
+            ]
+          },
+          {
+            "label": 1,
+            "baselineComponents": 1,
+            "firstSampledSplitRadiusMM": 0.75,
+            "firstSampledExtinctionRadiusMM": null,
+            "steps": [
+              {
+                "radiusMM": 0,
+                "components": 1,
+                "survivingCenters": 1094,
+                "splitParents": 0,
+                "extinctParents": 0,
+                "componentSizes": [
+                  1094
+                ]
+              },
+              {
+                "radiusMM": 0.5,
+                "components": 1,
+                "survivingCenters": 1094,
+                "splitParents": 0,
+                "extinctParents": 0,
+                "componentSizes": [
+                  1094
+                ]
+              },
+              {
+                "radiusMM": 0.75,
+                "components": 8,
+                "survivingCenters": 595,
+                "splitParents": 1,
+                "extinctParents": 0,
+                "componentSizes": [
+                  2,
+                  1,
+                  1,
+                  10,
+                  571,
+                  1,
+                  8,
+                  1
+                ]
+              },
+              {
+                "radiusMM": 1.5,
+                "components": 8,
+                "survivingCenters": 595,
+                "splitParents": 0,
+                "extinctParents": 0,
+                "componentSizes": [
+                  2,
+                  1,
+                  1,
+                  10,
+                  571,
+                  1,
+                  8,
+                  1
+                ]
+              }
+            ]
+          },
+          {
+            "label": 2,
+            "baselineComponents": 10,
+            "firstSampledSplitRadiusMM": 0.75,
+            "firstSampledExtinctionRadiusMM": null,
+            "steps": [
+              {
+                "radiusMM": 0,
+                "components": 10,
+                "survivingCenters": 397,
+                "splitParents": 0,
+                "extinctParents": 0,
+                "componentSizes": [
+                  56,
+                  58,
+                  45,
+                  44,
+                  21,
+                  62,
+                  37,
+                  32,
+                  23,
+                  19
+                ]
+              },
+              {
+                "radiusMM": 0.5,
+                "components": 10,
+                "survivingCenters": 397,
+                "splitParents": 0,
+                "extinctParents": 0,
+                "componentSizes": [
+                  56,
+                  58,
+                  45,
+                  44,
+                  21,
+                  62,
+                  37,
+                  32,
+                  23,
+                  19
+                ]
+              },
+              {
+                "radiusMM": 0.75,
+                "components": 14,
+                "survivingCenters": 91,
+                "splitParents": 4,
+                "extinctParents": 0,
+                "componentSizes": [
+                  23,
+                  20,
+                  6,
+                  11,
+                  1,
+                  4,
+                  1,
+                  1,
+                  17,
+                  1,
+                  3,
+                  1,
+                  1,
+                  1
+                ]
+              },
+              {
+                "radiusMM": 1.5,
+                "components": 14,
+                "survivingCenters": 91,
+                "splitParents": 0,
+                "extinctParents": 0,
+                "componentSizes": [
+                  23,
+                  20,
+                  6,
+                  11,
+                  1,
+                  4,
+                  1,
+                  1,
+                  17,
+                  1,
+                  3,
+                  1,
+                  1,
+                  1
+                ]
+              }
+            ]
+          },
+          {
+            "label": 3,
+            "baselineComponents": 2,
+            "firstSampledSplitRadiusMM": null,
+            "firstSampledExtinctionRadiusMM": null,
+            "steps": [
+              {
+                "radiusMM": 0,
+                "components": 2,
+                "survivingCenters": 26,
+                "splitParents": 0,
+                "extinctParents": 0,
+                "componentSizes": [
+                  15,
+                  11
+                ]
+              },
+              {
+                "radiusMM": 0.5,
+                "components": 2,
+                "survivingCenters": 26,
+                "splitParents": 0,
+                "extinctParents": 0,
+                "componentSizes": [
+                  15,
+                  11
+                ]
+              },
+              {
+                "radiusMM": 0.75,
+                "components": 2,
+                "survivingCenters": 2,
+                "splitParents": 0,
+                "extinctParents": 0,
+                "componentSizes": [
+                  1,
+                  1
+                ]
+              },
+              {
+                "radiusMM": 1.5,
+                "components": 2,
+                "survivingCenters": 2,
+                "splitParents": 0,
+                "extinctParents": 0,
+                "componentSizes": [
+                  1,
+                  1
+                ]
+              }
+            ]
+          }
+        ],
+        "calibration": {
+          "pixelWidthMM": 1,
+          "pixelHeightMM": 1
+        },
+        "checks": 19989,
+        "scope": "4-connected surviving pixel centers at listed radii; sampled fragmentation evidence, not a continuous minimum-feature guarantee"
+      }
+    },
+    {
+      "name": "ammonite",
+      "width": 64,
+      "height": 64,
+      "initialTopology": [
+        {
+          "label": 0,
+          "components": 1,
+          "holes": 1,
+          "euler": 0,
+          "areaPixels": 1773,
+          "componentAreas": [
+            1773
+          ]
+        },
+        {
+          "label": 1,
+          "components": 1,
+          "holes": 10,
+          "euler": -9,
+          "areaPixels": 934,
+          "componentAreas": [
+            934
+          ]
+        },
+        {
+          "label": 3,
+          "components": 9,
+          "holes": 0,
+          "euler": 9,
+          "areaPixels": 472,
+          "componentAreas": [
+            20,
+            25,
+            32,
+            87,
+            43,
+            83,
+            50,
+            62,
+            70
+          ]
+        },
+        {
+          "label": 4,
+          "components": 3,
+          "holes": 0,
+          "euler": 3,
+          "areaPixels": 49,
+          "componentAreas": [
+            19,
+            18,
+            12
+          ]
+        }
+      ],
+      "initialEnergy": 10080,
+      "checked": {
+        "energy": 9820,
+        "edits": 12,
+        "status": "blocked",
+        "topology": true,
+        "verified": {
+          "valid": true,
+          "edits": 12,
+          "initialEnergy": 10080,
+          "finalEnergy": 9820,
+          "partitionPixels": 1014240,
+          "scope": "checked monotone trace and component correspondence; termination/global optimum are not certified"
+        }
+      },
+      "unconstrained": {
+        "energy": 9790,
+        "edits": 13,
+        "status": "stationary",
+        "topology": false
+      },
+      "majority": {
+        "topology": false
+      },
+      "erosion": {
+        "status": "complete",
+        "profiles": [
+          {
+            "label": 0,
+            "baselineComponents": 1,
+            "firstSampledSplitRadiusMM": null,
+            "firstSampledExtinctionRadiusMM": null,
+            "steps": [
+              {
+                "radiusMM": 0,
+                "components": 1,
+                "survivingCenters": 1773,
+                "splitParents": 0,
+                "extinctParents": 0,
+                "componentSizes": [
+                  1773
+                ]
+              },
+              {
+                "radiusMM": 0.5,
+                "components": 1,
+                "survivingCenters": 1773,
+                "splitParents": 0,
+                "extinctParents": 0,
+                "componentSizes": [
+                  1773
+                ]
+              },
+              {
+                "radiusMM": 0.75,
+                "components": 1,
+                "survivingCenters": 1334,
+                "splitParents": 0,
+                "extinctParents": 0,
+                "componentSizes": [
+                  1334
+                ]
+              },
+              {
+                "radiusMM": 1.5,
+                "components": 1,
+                "survivingCenters": 1334,
+                "splitParents": 0,
+                "extinctParents": 0,
+                "componentSizes": [
+                  1334
+                ]
+              }
+            ]
+          },
+          {
+            "label": 1,
+            "baselineComponents": 1,
+            "firstSampledSplitRadiusMM": 0.75,
+            "firstSampledExtinctionRadiusMM": null,
+            "steps": [
+              {
+                "radiusMM": 0,
+                "components": 1,
+                "survivingCenters": 934,
+                "splitParents": 0,
+                "extinctParents": 0,
+                "componentSizes": [
+                  934
+                ]
+              },
+              {
+                "radiusMM": 0.5,
+                "components": 1,
+                "survivingCenters": 934,
+                "splitParents": 0,
+                "extinctParents": 0,
+                "componentSizes": [
+                  934
+                ]
+              },
+              {
+                "radiusMM": 0.75,
+                "components": 13,
+                "survivingCenters": 480,
+                "splitParents": 1,
+                "extinctParents": 0,
+                "componentSizes": [
+                  6,
+                  4,
+                  2,
+                  441,
+                  1,
+                  2,
+                  5,
+                  2,
+                  1,
+                  4,
+                  4,
+                  3,
+                  5
+                ]
+              },
+              {
+                "radiusMM": 1.5,
+                "components": 13,
+                "survivingCenters": 480,
+                "splitParents": 0,
+                "extinctParents": 0,
+                "componentSizes": [
+                  6,
+                  4,
+                  2,
+                  441,
+                  1,
+                  2,
+                  5,
+                  2,
+                  1,
+                  4,
+                  4,
+                  3,
+                  5
+                ]
+              }
+            ]
+          },
+          {
+            "label": 3,
+            "baselineComponents": 9,
+            "firstSampledSplitRadiusMM": null,
+            "firstSampledExtinctionRadiusMM": null,
+            "steps": [
+              {
+                "radiusMM": 0,
+                "components": 9,
+                "survivingCenters": 472,
+                "splitParents": 0,
+                "extinctParents": 0,
+                "componentSizes": [
+                  20,
+                  25,
+                  32,
+                  87,
+                  43,
+                  83,
+                  50,
+                  62,
+                  70
+                ]
+              },
+              {
+                "radiusMM": 0.5,
+                "components": 9,
+                "survivingCenters": 472,
+                "splitParents": 0,
+                "extinctParents": 0,
+                "componentSizes": [
+                  20,
+                  25,
+                  32,
+                  87,
+                  43,
+                  83,
+                  50,
+                  62,
+                  70
+                ]
+              },
+              {
+                "radiusMM": 0.75,
+                "components": 9,
+                "survivingCenters": 211,
+                "splitParents": 0,
+                "extinctParents": 0,
+                "componentSizes": [
+                  3,
+                  3,
+                  10,
+                  46,
+                  19,
+                  42,
+                  20,
+                  30,
+                  38
+                ]
+              },
+              {
+                "radiusMM": 1.5,
+                "components": 9,
+                "survivingCenters": 211,
+                "splitParents": 0,
+                "extinctParents": 0,
+                "componentSizes": [
+                  3,
+                  3,
+                  10,
+                  46,
+                  19,
+                  42,
+                  20,
+                  30,
+                  38
+                ]
+              }
+            ]
+          },
+          {
+            "label": 4,
+            "baselineComponents": 3,
+            "firstSampledSplitRadiusMM": null,
+            "firstSampledExtinctionRadiusMM": null,
+            "steps": [
+              {
+                "radiusMM": 0,
+                "components": 3,
+                "survivingCenters": 49,
+                "splitParents": 0,
+                "extinctParents": 0,
+                "componentSizes": [
+                  19,
+                  18,
+                  12
+                ]
+              },
+              {
+                "radiusMM": 0.5,
+                "components": 3,
+                "survivingCenters": 49,
+                "splitParents": 0,
+                "extinctParents": 0,
+                "componentSizes": [
+                  19,
+                  18,
+                  12
+                ]
+              },
+              {
+                "radiusMM": 0.75,
+                "components": 3,
+                "survivingCenters": 7,
+                "splitParents": 0,
+                "extinctParents": 0,
+                "componentSizes": [
+                  2,
+                  4,
+                  1
+                ]
+              },
+              {
+                "radiusMM": 1.5,
+                "components": 3,
+                "survivingCenters": 7,
+                "splitParents": 0,
+                "extinctParents": 0,
+                "componentSizes": [
+                  2,
+                  4,
+                  1
+                ]
+              }
+            ]
+          }
+        ],
+        "calibration": {
+          "pixelWidthMM": 1,
+          "pixelHeightMM": 1
+        },
+        "checks": 39357,
+        "scope": "4-connected surviving pixel centers at listed radii; sampled fragmentation evidence, not a continuous minimum-feature guarantee"
+      }
+    },
+    {
+      "name": "osteon",
+      "width": 64,
+      "height": 64,
+      "initialTopology": [
+        {
+          "label": 3,
+          "components": 1,
+          "holes": 6,
+          "euler": -5,
+          "areaPixels": 2704,
+          "componentAreas": [
+            2704
+          ]
+        },
+        {
+          "label": 4,
+          "components": 6,
+          "holes": 0,
+          "euler": 6,
+          "areaPixels": 524,
+          "componentAreas": [
+            87,
+            87,
+            88,
+            88,
+            87,
+            87
+          ]
+        }
+      ],
+      "initialEnergy": 5040,
+      "checked": {
+        "energy": 5040,
+        "edits": 0,
+        "status": "stationary",
+        "topology": true,
+        "verified": {
+          "valid": true,
+          "edits": 0,
+          "initialEnergy": 5040,
+          "finalEnergy": 5040,
+          "partitionPixels": 0,
+          "scope": "checked monotone trace and component correspondence; termination/global optimum are not certified"
+        }
+      },
+      "unconstrained": {
+        "energy": 5040,
+        "edits": 0,
+        "status": "stationary",
+        "topology": true
+      },
+      "majority": {
+        "topology": true
+      },
+      "erosion": {
+        "status": "complete",
+        "profiles": [
+          {
+            "label": 3,
+            "baselineComponents": 1,
+            "firstSampledSplitRadiusMM": null,
+            "firstSampledExtinctionRadiusMM": null,
+            "steps": [
+              {
+                "radiusMM": 0,
+                "components": 1,
+                "survivingCenters": 2704,
+                "splitParents": 0,
+                "extinctParents": 0,
+                "componentSizes": [
+                  2704
+                ]
+              },
+              {
+                "radiusMM": 0.5,
+                "components": 1,
+                "survivingCenters": 2704,
+                "splitParents": 0,
+                "extinctParents": 0,
+                "componentSizes": [
+                  2704
+                ]
+              },
+              {
+                "radiusMM": 0.75,
+                "components": 1,
+                "survivingCenters": 2176,
+                "splitParents": 0,
+                "extinctParents": 0,
+                "componentSizes": [
+                  2176
+                ]
+              },
+              {
+                "radiusMM": 1.5,
+                "components": 1,
+                "survivingCenters": 2176,
+                "splitParents": 0,
+                "extinctParents": 0,
+                "componentSizes": [
+                  2176
+                ]
+              }
+            ]
+          },
+          {
+            "label": 4,
+            "baselineComponents": 6,
+            "firstSampledSplitRadiusMM": null,
+            "firstSampledExtinctionRadiusMM": null,
+            "steps": [
+              {
+                "radiusMM": 0,
+                "components": 6,
+                "survivingCenters": 524,
+                "splitParents": 0,
+                "extinctParents": 0,
+                "componentSizes": [
+                  87,
+                  87,
+                  88,
+                  88,
+                  87,
+                  87
+                ]
+              },
+              {
+                "radiusMM": 0.5,
+                "components": 6,
+                "survivingCenters": 524,
+                "splitParents": 0,
+                "extinctParents": 0,
+                "componentSizes": [
+                  87,
+                  87,
+                  88,
+                  88,
+                  87,
+                  87
+                ]
+              },
+              {
+                "radiusMM": 0.75,
+                "components": 6,
+                "survivingCenters": 296,
+                "splitParents": 0,
+                "extinctParents": 0,
+                "componentSizes": [
+                  49,
+                  49,
+                  50,
+                  50,
+                  49,
+                  49
+                ]
+              },
+              {
+                "radiusMM": 1.5,
+                "components": 6,
+                "survivingCenters": 296,
+                "splitParents": 0,
+                "extinctParents": 0,
+                "componentSizes": [
+                  49,
+                  49,
+                  50,
+                  50,
+                  49,
+                  49
+                ]
+              }
+            ]
+          }
+        ],
+        "calibration": {
+          "pixelWidthMM": 1,
+          "pixelHeightMM": 1
+        },
+        "checks": 49575,
+        "scope": "4-connected surviving pixel centers at listed radii; sampled fragmentation evidence, not a continuous minimum-feature guarantee"
+      }
+    },
+    {
+      "name": "banded-iron",
+      "width": 64,
+      "height": 64,
+      "initialTopology": [
+        {
+          "label": 0,
+          "components": 4,
+          "holes": 0,
+          "euler": 4,
+          "areaPixels": 1570,
+          "componentAreas": [
+            208,
+            973,
+            353,
+            36
+          ]
+        },
+        {
+          "label": 1,
+          "components": 1,
+          "holes": 0,
+          "euler": 1,
+          "areaPixels": 231,
+          "componentAreas": [
+            231
+          ]
+        },
+        {
+          "label": 2,
+          "components": 2,
+          "holes": 0,
+          "euler": 2,
+          "areaPixels": 247,
+          "componentAreas": [
+            138,
+            109
+          ]
+        }
+      ],
+      "initialEnergy": 6920,
+      "checked": {
+        "energy": 6860,
+        "edits": 6,
+        "status": "stationary",
+        "topology": true,
+        "verified": {
+          "valid": true,
+          "edits": 6,
+          "initialEnergy": 6920,
+          "finalEnergy": 6860,
+          "partitionPixels": 304272,
+          "scope": "checked monotone trace and component correspondence; termination/global optimum are not certified"
+        }
+      },
+      "unconstrained": {
+        "energy": 6860,
+        "edits": 6,
+        "status": "stationary",
+        "topology": true
+      },
+      "majority": {
+        "topology": true
+      },
+      "erosion": {
+        "status": "complete",
+        "profiles": [
+          {
+            "label": 0,
+            "baselineComponents": 4,
+            "firstSampledSplitRadiusMM": null,
+            "firstSampledExtinctionRadiusMM": null,
+            "steps": [
+              {
+                "radiusMM": 0,
+                "components": 4,
+                "survivingCenters": 1570,
+                "splitParents": 0,
+                "extinctParents": 0,
+                "componentSizes": [
+                  208,
+                  973,
+                  353,
+                  36
+                ]
+              },
+              {
+                "radiusMM": 0.5,
+                "components": 4,
+                "survivingCenters": 1570,
+                "splitParents": 0,
+                "extinctParents": 0,
+                "componentSizes": [
+                  208,
+                  973,
+                  353,
+                  36
+                ]
+              },
+              {
+                "radiusMM": 0.75,
+                "components": 4,
+                "survivingCenters": 1111,
+                "splitParents": 0,
+                "extinctParents": 0,
+                "componentSizes": [
+                  113,
+                  791,
+                  204,
+                  3
+                ]
+              },
+              {
+                "radiusMM": 1.5,
+                "components": 4,
+                "survivingCenters": 1111,
+                "splitParents": 0,
+                "extinctParents": 0,
+                "componentSizes": [
+                  113,
+                  791,
+                  204,
+                  3
+                ]
+              }
+            ]
+          },
+          {
+            "label": 1,
+            "baselineComponents": 1,
+            "firstSampledSplitRadiusMM": 0.75,
+            "firstSampledExtinctionRadiusMM": null,
+            "steps": [
+              {
+                "radiusMM": 0,
+                "components": 1,
+                "survivingCenters": 231,
+                "splitParents": 0,
+                "extinctParents": 0,
+                "componentSizes": [
+                  231
+                ]
+              },
+              {
+                "radiusMM": 0.5,
+                "components": 1,
+                "survivingCenters": 231,
+                "splitParents": 0,
+                "extinctParents": 0,
+                "componentSizes": [
+                  231
+                ]
+              },
+              {
+                "radiusMM": 0.75,
+                "components": 8,
+                "survivingCenters": 76,
+                "splitParents": 1,
+                "extinctParents": 0,
+                "componentSizes": [
+                  23,
+                  1,
+                  25,
+                  1,
+                  2,
+                  1,
+                  22,
+                  1
+                ]
+              },
+              {
+                "radiusMM": 1.5,
+                "components": 8,
+                "survivingCenters": 76,
+                "splitParents": 0,
+                "extinctParents": 0,
+                "componentSizes": [
+                  23,
+                  1,
+                  25,
+                  1,
+                  2,
+                  1,
+                  22,
+                  1
+                ]
+              }
+            ]
+          },
+          {
+            "label": 2,
+            "baselineComponents": 2,
+            "firstSampledSplitRadiusMM": 0.75,
+            "firstSampledExtinctionRadiusMM": null,
+            "steps": [
+              {
+                "radiusMM": 0,
+                "components": 2,
+                "survivingCenters": 247,
+                "splitParents": 0,
+                "extinctParents": 0,
+                "componentSizes": [
+                  138,
+                  109
+                ]
+              },
+              {
+                "radiusMM": 0.5,
+                "components": 2,
+                "survivingCenters": 247,
+                "splitParents": 0,
+                "extinctParents": 0,
+                "componentSizes": [
+                  138,
+                  109
+                ]
+              },
+              {
+                "radiusMM": 0.75,
+                "components": 4,
+                "survivingCenters": 23,
+                "splitParents": 1,
+                "extinctParents": 0,
+                "componentSizes": [
+                  1,
+                  20,
+                  1,
+                  1
+                ]
+              },
+              {
+                "radiusMM": 1.5,
+                "components": 4,
+                "survivingCenters": 23,
+                "splitParents": 0,
+                "extinctParents": 0,
+                "componentSizes": [
+                  1,
+                  20,
+                  1,
+                  1
+                ]
+              }
+            ]
+          }
+        ],
+        "calibration": {
+          "pixelWidthMM": 1,
+          "pixelHeightMM": 1
+        },
+        "checks": 26165,
+        "scope": "4-connected surviving pixel centers at listed radii; sampled fragmentation evidence, not a continuous minimum-feature guarantee"
+      }
+    }
+  ],
+  "scope": "12 fixed synthetic/template inputs; pixel geometry only; no real scan segmentation or firing trial",
+  "counts": {
+    "checkedTopologyChanges": 0,
+    "unconstrainedTopologyChanges": 9,
+    "majorityTopologyChanges": 9,
+    "checkedBudgetStops": 0
+  }
+}

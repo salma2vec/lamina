@@ -6,3 +6,6 @@ Thumbs.db
 .env.*
 /tmp/
 /screenshots-local/
+/local-runs/
+/test-results/
+/playwright-report/

@@ -1,0 +1,31 @@
+name: Geometry and boundary verification
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  geometry:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci
+      - run: npm test
+      - run: npm run research:boundary -- local-runs/boundary
+      - uses: actions/upload-artifact@v4
+        with:
+          name: boundary-evidence
+          path: local-runs/boundary
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    container:
+      image: mcr.microsoft.com/playwright:v1.61.1-noble@sha256:5b8f294aff9041b7191c34a4bab3ac270157a28774d4b0660e9743297b697e48
+    steps:
+      - uses: actions/checkout@v4
+      - run: npm ci
+      - run: npm run test:browser
+        env:
+          CI: 'true'

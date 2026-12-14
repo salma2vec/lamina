@@ -16,7 +16,17 @@ cd lamina
 python3 -m http.server 8000
 ```
 
-Open <http://localhost:8000>. In another terminal, run `npm test`. The 136-test suite covers geometry, parsers, material calculations, shrinkage, seams and templates.
+Open <http://localhost:8000>. In another terminal, run `npm test` for geometry, parsers, material calculations and checked boundary edits.
+
+## Preserve the section's structure
+
+Clean-up can now preserve material components and holes. A rejected proposal leaves the original section visible. Boundary studies add calibrated interface clearance, sampled erosion profiles and a candidate edit sequence checked by an independent replay.
+
+The retained 12-input experiment changes component/hole correspondence in **9/12** ordinary smoothing results and **0/12** checked results. The Nerinea template reduces its declared boundary energy from **10,640 to 9,720** in 40 checked edits. These are synthetic geometry results; firing and strength need material tests.
+
+Export **Boundary study** for the full JSON evidence or **Clearance map** for a scaled SVG. Both run in a Worker. Reproduce the experiment with `npm run research:boundary -- local-runs/boundary`.
+
+[Method, scope and primary sources](docs/BOUNDARY_RESEARCH.md) / [all experimental rows](research/boundary-reference/summary.json).
 
 ## Working scope
 
