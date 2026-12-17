@@ -1,0 +1,34 @@
+.wheel-grid {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:2.5rem;align-items:start;}
+.wheel-controls h1 {font:600 1.45rem/1.3 system-ui,sans-serif;margin-bottom:.3rem;}
+.wheel-controls h2, .wheel-output h2 {margin-top:1.2rem;}
+.sr {position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;}
+table.bands td {padding:.35rem .4rem;vertical-align:middle;}
+table.bands td:first-child {padding-left:0;}
+table.bands select {min-width:0;width:100%;max-width:13rem;}
+table.bands input[type="number"] {width:4.6rem;}
+table.bands input[type="checkbox"] {width:22px;height:22px;min-height:0;margin:auto;}
+table.bands .chip {display:inline-block;width:.9rem;height:.9rem;border:1px solid #777;border-radius:2px;margin-right:.45rem;vertical-align:middle;}
+table.bands .clay-cell {display:flex;align-items:center;}
+table.bands .order {display:flex;gap:.25rem;}
+table.bands .order button {min-height:36px;min-width:32px;padding:0 .35rem;}
+.measure-col {display:none;}
+.calibrating .measure-col {display:table-cell;}
+.row-actions {display:flex;gap:.5rem;flex-wrap:wrap;margin:.6rem 0 1rem;}
+.drawings {display:flex;gap:1.5rem;align-items:flex-end;flex-wrap:wrap;margin-bottom:1rem;}
+.drawings figure svg {display:block;max-width:100%;height:auto;}
+.lumps {display:flex;gap:1rem;align-items:flex-end;flex-wrap:wrap;}
+.lumps figure {margin:0;}
+.lumps figcaption {font-size:.75rem;color:var(--muted);margin-top:.35rem;}
+.stack {border:1px solid var(--line);border-radius:6px;padding:1rem 1.1rem;margin:1rem 0;background:var(--card);}
+.stack h3 {display:flex;justify-content:space-between;gap:1rem;margin-bottom:.6rem;}
+.stack h3 span {font-weight:400;color:var(--muted);font-size:.85rem;}
+.stack ol {margin:0;padding-left:1.3rem;}
+.stack li {margin:.35rem 0;font-variant-numeric:tabular-nums;}
+.stack li .chip {display:inline-block;width:.8rem;height:.8rem;border:1px solid #777;border-radius:2px;margin-right:.4rem;vertical-align:-1px;}
+.stack li small {display:block;color:var(--muted);font-size:.8rem;}
+.bronze {color:#d6a55c;}
+ul.warn {list-style:none;padding:0;margin:.5rem 0;}
+ul.warn li {border-left:3px solid #f18f82;padding:.35rem .8rem;margin:.4rem 0;color:#ffb1a7;font-size:.88rem;}
+.steps-list li {margin:.4rem 0;}
+@media (max-width:860px) {.wheel-grid {grid-template-columns:minmax(0,1fr);gap:1rem;} .wheel-controls .three {grid-template-columns:repeat(2,minmax(0,1fr));} table.bands th, table.bands td {padding:.3rem .2rem;}}
+@media print {.bench-card .stack {background:none;border:1px solid #999;color:#000;padding:3mm 4mm;margin:3mm 0;} .bench-card .stack h3 span, .bench-card .muted, .bench-card .stack li small {color:#333;} .bench-card .bronze {color:#7a4e14;} .bench-card svg {max-height:90mm;width:auto;} .bench-card .drawings {display:flex;gap:8mm;align-items:flex-end;} .bench-card ol {padding-left:5mm;} .bench-card li {margin:1mm 0;} .bench-card .chip {display:inline-block;width:3mm;height:3mm;border:1px solid #555;margin-right:1.5mm;-webkit-print-color-adjust:exact;print-color-adjust:exact;} .bench-card svg path {-webkit-print-color-adjust:exact;print-color-adjust:exact;}}

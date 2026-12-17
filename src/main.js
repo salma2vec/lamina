@@ -122,6 +122,7 @@ $('#error-open').addEventListener('click', () => { showError(''); $('#file-input
 
 // Keep the design viewport open while recording physical work in a separate tab.
 $('#tb-studio').addEventListener('click', () => window.open('studio.html', '_blank', 'noopener'));
+$('#tb-wheel').addEventListener('click', () => window.open('wheel.html', '_blank', 'noopener'));
 $('#studio-design').addEventListener('click', () => {
   try {
     const snapshot = captureDesign(app.params, app.source);

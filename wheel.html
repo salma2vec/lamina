@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Wheel stack / Lamina</title>
+  <meta name="description" content="Plan a stack of coloured clays on the wheel, so the bands land where you want them on a thrown mug, bowl, vase or moon jar.">
+  <meta name="theme-color" content="#151515">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles/studio.css">
+  <link rel="stylesheet" href="styles/wheel.css">
+</head>
+<body>
+  <a class="skip" href="#wheel-main">Skip to the plan</a>
+  <header class="site-header">
+    <a class="wordmark" href="./">lamina <span>/ wheel</span></a>
+    <nav aria-label="Pages">
+      <a href="./">Cane designer</a>
+      <a href="studio.html">Studio</a>
+      <button id="print-stack">Print the stack</button>
+    </nav>
+  </header>
+  <main id="wheel-main" tabindex="-1">
+    <div class="wheel-grid">
+      <section class="wheel-controls" aria-labelledby="form-heading">
+        <h1 id="form-heading">Wheel stack</h1>
+        <p class="muted">Stack coloured clays on the wheel so the bands land where you want them. Sizes are fired.</p>
+        <div class="fields two">
+          <label>Form<select id="form-select"></select></label>
+          <label>Clays<select id="palette-select"></select></label>
+        </div>
+        <div id="size-fields" class="fields three"></div>
+
+        <h2 id="bands-heading">Bands</h2>
+        <p class="muted">Top row is the rim. Height is a share of the whole form.</p>
+        <div class="table-wrap"><table class="bands" aria-labelledby="bands-heading">
+          <thead><tr><th scope="col">Clay</th><th scope="col">Height %</th><th scope="col">Bronze above</th><th scope="col" class="measure-col">Test pot, cm</th><th scope="col"><span class="sr">Order</span></th></tr></thead>
+          <tbody id="band-rows"></tbody>
+        </table></div>
+        <div class="row-actions"><button id="add-band">Add band</button><button id="reset-bands">Reset bands</button></div>
+        <details id="calibrate"><summary>Calibrate from a test pot</summary>
+          <p class="muted">Throw a test from this stack. Measure the height of each band on the outside, in cm, and enter it in the table. The next stack moves clay towards the bands that came out short. Leave all empty to use the model alone.</p>
+        </details>
+        <details><summary>Allowance and lump shape</summary>
+          <div class="fields two">
+            <label>Extra for slurry and trimming, %<input id="allowance" type="number" min="0" max="100" step="1"></label>
+            <label>Lump height, × base<input id="aspect" type="number" min="0.3" max="1.2" step="0.05"></label>
+          </div>
+        </details>
+      </section>
+
+      <section class="wheel-output" aria-labelledby="plan-heading">
+        <h2 id="plan-heading" class="sr">Plan</h2>
+        <div class="drawings">
+          <figure id="pot-figure"></figure>
+          <div id="lumps" class="lumps"></div>
+        </div>
+        <div id="totals" class="readout" aria-live="polite"></div>
+        <ul id="warnings" class="warn"></ul>
+        <div id="stacks"></div>
+        <h2>Throwing</h2>
+        <ol id="steps" class="steps-list"></ol>
+        <p class="muted">The model keeps the order of the layers and gives each band clay in proportion to the wall it covers. Opening pushes the top of the lump into the floor, so the inside shows more of the upper clays. Treat the first stack as a test.</p>
+      </section>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <p>Saved in this browser.</p>
+    <p><a href="https://github.com/salma2vec/lamina/blob/main/docs/WHEEL.md">How the wheel stack works</a> / <a href="./">Design a cane</a></p>
+  </footer>
+  <section id="bench-cards" aria-label="Printable stack card"></section>
+  <noscript><p>The wheel planner needs JavaScript.</p></noscript>
+  <script type="module" src="src/wheel/ui.js"></script>
+</body>
+</html>

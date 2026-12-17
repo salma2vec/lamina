@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Wheel: a page that plans thrown agateware. Choose a mug, bowl, vase or moon jar and its bands; it gives the weight of each clay, the order to stack them and the size of each layer of the lump. A moon jar is two stacks, the upper one mouth first, with the rim diameter for the join. Bronze lines, a printable stack card, and calibration from a test pot.
 - Template: Trilobite, the shield seen from above. Head with glabella, eyes and genal spines, a thorax of 6 to 16 segments and a tail, each piece wrapped in a furrow sheet so every segment is its own region. Seams are on when it opens.
 - Finish: gold leaf under glaze (yūri-kinsai). The build sheet numbers every piece on a map, at fired size when the slice is large enough, lists each piece's fired size and the leaf to buy, and insets each piece 0.5 mm so leaf and clear glaze stay off the seams.
 - Firing plan: the build sheet lists bisque, glaze and gold leaf firings in order, with the kiln and atmosphere each needs. Sang de boeuf and celadon go to gas reduction.
