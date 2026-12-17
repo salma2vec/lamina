@@ -170,3 +170,41 @@ export function finishMapSVG(p) {
   parts.push(`<path d="${polyD}" fill="none" stroke="#1b1a18" stroke-width="0.2"/>`);
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${f2(W)}mm" height="${f2(H)}mm" viewBox="0 0 ${f2(W)} ${f2(H)}">${parts.join('')}</svg>`;
 }
+
+/** Leaf colour on the leaf map. */
+export const LEAF_INK = '#d4b45a';
+
+/**
+ * Numbered leaf map for the build sheet: the slice outline, each leaf piece
+ * filled and numbered as in the piece list.
+ * @param {Object} p
+ * @param {Uint8Array} p.mask 1 where leaf is laid, 255 elsewhere
+ * @param {{n:number, w:number, h:number, x:number, y:number}[]} p.pieces label positions in grid pixels, sizes in fired mm
+ * @param {number} p.G
+ * @param {string} p.shape
+ * @param {number} p.aspect
+ * @param {number} p.width drawing width in mm
+ * @param {number} p.firedWidth fired width of the slice in mm, to size the numbers
+ * @returns {string} SVG markup
+ */
+export function leafMapSVG(p) {
+  const W = p.width, G = p.G, k = W / G;
+  const hFrac = outlineHeight(p.shape, p.aspect);
+  const H = W * hFrac, top = (W - H) / 2;
+  const poly = outlinePolygon(p.shape, p.aspect).map(([x, y]) => [W / 2 + x * W, W / 2 - y * W - top]);
+  const polyD = 'M' + poly.map(([x, y]) => `${f2(x)} ${f2(y)}`).join(' L') + ' Z';
+  const d = traceContours(levelField(p.mask, G, G, 1), G, G, 0.5).map((loop) => {
+    const s = simplifyLoop(loop, 0.35);
+    let out = '';
+    for (let i = 0; i < s.length; i += 2) out += (i ? 'L' : 'M') + f2(s[i] * k) + ' ' + f2(s[i + 1] * k - top);
+    return out + 'Z';
+  }).join('');
+  const scale = W / p.firedWidth;
+  const labels = p.pieces.map((q) => {
+    const fs = Math.min(3, Math.max(1.1, 0.7 * Math.min(q.w, q.h) * scale));
+    return `<text x="${f2(q.x * k)}" y="${f2(q.y * k - top + fs * 0.35)}" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="${f2(fs)}" fill="#1b1a18">${q.n}</text>`;
+  }).join('');
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${f2(W)}mm" height="${f2(H)}mm" viewBox="0 0 ${f2(W)} ${f2(H)}">` +
+    `<path d="${polyD}" fill="#f6f3ec"/><path d="${d}" fill="${LEAF_INK}" fill-rule="evenodd" stroke="#1b1a18" stroke-width="0.1"/>${labels}` +
+    `<path d="${polyD}" fill="none" stroke="#1b1a18" stroke-width="0.2"/></svg>`;
+}

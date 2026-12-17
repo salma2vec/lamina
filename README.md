@@ -11,7 +11,7 @@ I made Lamina for my own ceramics: nerikomi pieces built from fossil structure, 
 
 I am exploring exposed strata, selective burnish, soft pinks, smoke and small oxblood accents. Lamina connects that exploration to a repeatable studio notebook:
 
-1. Cut a scan, mesh or photograph, or start from an ammonite, Nerinea, osteon or banded-iron template. Choose 2–6 clays and export a full-scale SVG / build sheet.
+1. Cut a scan, mesh or photograph, or start from an ammonite, Nerinea, osteon, banded-iron or trilobite template. Choose 2–6 clays and export a full-scale SVG / build sheet.
 2. Measure six clay bars wet, dry and fired. Compare sequential shrinkage with the batch and firing context attached.
 3. Plan the 30-sample study, record controls and observations, and print bench cards.
 4. Keep burnished saggar bodies, separately fired inserts and a monolithic high-fired route in distinct logs. Measure a cold fit before planning another insert.

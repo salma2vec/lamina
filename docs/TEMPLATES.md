@@ -119,6 +119,43 @@ The seam layer is on when the template opens. A raised coil wider than the thinn
 4. Cut the block at the cut angle and trim it to the outline.
 5. Rest until equally firm, then reduce by pressing and rolling along the length.
 
+## Trilobite
+
+A trilobite seen from above has three lobes along its length: a raised axis in the middle and a pleural lobe on each side. Across its length it has three parts: the head (cephalon), the thorax of jointed segments, and the tail (pygidium). The head carries the glabella, eyes and, in many species, genal spines that run back from its corners.
+
+### Geometry
+
+The shield lies along the cane with the head to the right. The thorax narrows by a fifth towards the tail. Each thorax segment is an axial ring between two pleurae. The pleurae bend back towards the tail at their outer ends, by the rib sweep times the segment length. The head is a half-ellipse with the occipital ring and the glabella on its axis and an eye on each side. The tail is a smaller half-ellipse with up to three rings on its axis; it has as many as fit with a furrow between each.
+
+Every piece is its own region. A furrow sheet goes round the whole shield and between every two pieces, so the seams run along both sides of each furrow. A finish set on the axis clay or the pleura clay covers every piece of that kind, and gold leaf is numbered piece by piece.
+
+| Parameter | Effect |
+|---|---|
+| Thorax segments | Number of segments between head and tail. |
+| Shield length | Length of the shield as a fraction of the cane width. |
+| Shield width | Width as a fraction of the length. It is limited to fit the outline height. |
+| Axial lobe | Width of the axis as a fraction of the shield width. |
+| Head | Length of the head as a fraction of the shield length. |
+| Tail | Length of the tail as a fraction of the shield length. |
+| Rib sweep | How far the pleurae bend back, in segment lengths. |
+| Genal spines | Length of the spines as a fraction of the shield length. 0 for none. |
+| Furrow sheet | Thickness of the sheet between pieces, in mm. |
+| Eyes | Eyes of furrow clay on each side of the glabella, or none. |
+
+When a segment is thinner than the furrow sheet, the first step says so. Use fewer segments, a thinner sheet or a larger cane.
+
+### Making it
+
+1. Roll the furrow sheet first and keep it covered.
+2. Stack the axial rings with a furrow sheet between each. Wrap the stack along both sides in furrow sheet.
+3. Stack the pleurae for each side the same way. Bend the outer ends back by the amount on the build sheet. Set the two stacks against the axis, segment to segment.
+4. Wrap the occipital ring and the glabella in furrow sheet and fit the head shield round them. Press in the eyes. Lay the genal spines along the sides of the thorax.
+5. Stack the tail rings and fit the tail shield round them.
+6. Join head, thorax and tail with furrow sheets between them. Wrap the shield in furrow sheet and pack matrix clay round it to the outline.
+7. Rest until all clays are equally firm. Reduce by pressing on all four sides. Rolling twists a figure.
+
+For gold leaf, reduce less than for a pattern cane. At a 60 mm build reduced to 20 mm, most axial rings are too narrow to take leaf; at 100 mm reduced to 60 mm, each ring takes a piece.
+
 ## Adding a template
 
 A template is one module in `src/templates/` that exports an object with `id`, `name`, `summary`, `outline`, `clays`, `params` and `generate(values, ctx)`. `generate` returns a label image on a G × G grid (255 outside the outline) and an assembly plan. Parameters are ranges, choices or layer lists. Set `seams: true` to open the template with the seam layer on. `ctx` carries the cane length, wet density and waste, for parts that list grams. See `src/templates/index.js` for the full contract and `tests/templates.test.js` for the checks every template must pass. Good candidates: crinoid stems, orthocone nautiloids, rugose corals, stromatolite columns.

@@ -76,3 +76,46 @@ test('banded iron: layer lists are checked', () => {
   assert.equal(v.repeat, 12);
   assert.deepEqual(cleanValues(t, { layers: [] }).layers, defaultValues(t).layers);
 });
+
+test('trilobite: one axial ring and two pleurae per segment, each its own region', async () => {
+  const { components } = await import('../src/cane/morph.js');
+  const t = getTemplate('trilobite');
+  assert.equal(t.seams, true);
+  const v = defaultValues(t);
+  const regions = (vals, clay) => {
+    const { labels } = t.generate(vals, ctx(t));
+    const only = labels.map((l) => (l === clay ? 1 : OUTSIDE));
+    return components(only, 160, 160).sizes.filter((s) => s > 4).length;
+  };
+  const few = regions({ ...v, segments: 6 }, 2), many = regions({ ...v, segments: 10 }, 2);
+  assert.ok(many > few, `${many} axial regions for 10 segments, ${few} for 6`);
+  const a = t.generate(v, ctx(t)).assembly;
+  assert.equal(a.parts.find((p) => p.name === 'Axial ring').qty, v.segments);
+  assert.equal(a.parts.find((p) => p.name === 'Pleura').qty, 2 * v.segments);
+  assert.ok(!a.steps.some((s) => /thinner than/.test(s)));
+});
+
+test('trilobite: spines and eyes add clay; thin segments are flagged', () => {
+  const t = getTemplate('trilobite');
+  const v = defaultValues(t);
+  const count = (vals, clay) => levelCounts(t.generate(vals, ctx(t)).labels, 4)[clay];
+  assert.ok(count({ ...v, spines: 0.4 }, 3) > count({ ...v, spines: 0 }, 3), 'spines are pleura clay');
+  assert.ok(count({ ...v, eyes: 'yes' }, 1) > count({ ...v, eyes: 'no' }, 1), 'eyes are furrow clay');
+  const noSpine = t.generate({ ...v, spines: 0, eyes: 'no' }, ctx(t)).assembly;
+  assert.ok(!noSpine.parts.some((p) => /spine|Eye/.test(p.name)));
+  const thin = t.generate({ ...v, segments: 16, furrow: 3 }, ctx(t)).assembly;
+  assert.match(thin.steps[0], /thinner than the 3\.0 mm furrow sheet/);
+});
+
+test('trilobite: gold leaf on the axis gives a numbered piece per ring', async () => {
+  const { finishGrid } = await import('../src/sheet/finish.js');
+  const { leafSheet } = await import('../src/sheet/leaf.js');
+  const t = getTemplate('trilobite');
+  const v = defaultValues(t);
+  const G = 320;
+  const { labels } = t.generate(v, { ...ctx(t), G, size: 120 });
+  const leaf = leafSheet({ finishes: finishGrid(labels, ['raw', 'raw', 'leaf', 'raw']), clays: labels, G, target: 60, swatches: t.clays });
+  // Rings, occipital ring, glabella and tail rings.
+  assert.ok(leaf.pieces.length >= v.segments + 2, `${leaf.pieces.length} pieces`);
+  assert.ok(leaf.lost <= 1, 'at most the tip of the tail axis is too narrow for the margin');
+});

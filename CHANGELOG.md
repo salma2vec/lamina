@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Template: Trilobite, the shield seen from above. Head with glabella, eyes and genal spines, a thorax of 6 to 16 segments and a tail, each piece wrapped in a furrow sheet so every segment is its own region. Seams are on when it opens.
+- Finish: gold leaf under glaze (yūri-kinsai). The build sheet numbers every piece on a map, at fired size when the slice is large enough, lists each piece's fired size and the leaf to buy, and insets each piece 0.5 mm so leaf and clear glaze stay off the seams.
+- Firing plan: the build sheet lists bisque, glaze and gold leaf firings in order, with the kiln and atmosphere each needs. Sang de boeuf and celadon go to gas reduction.
+- Medium line: the build sheet writes the medium for a wall label from the clays and finishes in use.
+- Palette: Red velvet, five bodies (porcelain, ivory, sandalwood, a maroon wedged from the sandalwood, volcanic black).
 - Palettes for a four-body series: Deep Time (porcelain, grogged sandalwood, iron-red maroon, volcanic black) and Stained porcelain base. Shrinkage values are labelled typical.
 - Shrinkage bars: enter the wet and fired length of a line for any clay. The measured shrinkage replaces the typical value and is marked on the build sheet. The compatibility limit is a setting from 0.5 to 3 points.
 - Seams: the lines where two clays meet, for chosen pairs or all boundaries, drawn in bronze on the cane and the pattern. The build sheet gives seam lengths per slice at build, reduced and fired size, per 100 cm² of pattern, and the length and grams of a raised coil. The SVG has the seams on their own layer.

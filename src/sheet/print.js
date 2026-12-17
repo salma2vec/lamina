@@ -18,6 +18,9 @@ const n = (v, d = 1) => (Number.isFinite(v) ? v.toFixed(d) : '–');
  * @param {Object} [p.seams] seamSheet result, when the seam layer is on
  * @param {{map:string, sheet:Object, warnings:{text:string}[], legend:{name:string, colour:string}[]}} [p.finish]
  *   finish map SVG, finishSheet result, rule warnings and legend colours, when finishes are set
+ * @param {{map:string, sheet:Object, scale:number}} [p.leaf] numbered leaf map, leafSheet result and the
+ *   map's scale against fired size (1 for 1:1), when a region carries gold leaf
+ * @param {{name:string, kiln:string, text:string}[]} [p.firings] firingPlan result
  * @returns {string}
  */
 export function printSheetHTML(p) {
@@ -50,7 +53,7 @@ export function printSheetHTML(p) {
 <table class="ps-clays"><thead><tr><th>Clay</th><th class="num">Area %</th><th class="num">Area mm²</th><th class="num">Volume cm³</th><th class="num">Wet g</th><th class="num">Shrink %</th><th class="num">Fired mm</th></tr></thead><tbody>${rows}</tbody></table>
 ${warnings.length ? `<ul class="ps-warn">${warnings.map((w) => `<li>${esc(w)}</li>`).join('')}</ul>` : ''}
 <p class="ps-note">Check the 100 mm ruler on the template with a real ruler before you cut. If it measures more or less than 100 mm, the print is scaled: print again at 100 %. Masses include the waste allowance. Fired sizes apply to the reduced cane.${anyMeasured ? ' Shrinkage marked m is measured from your shrinkage bar; the others are typical values.' : ' Shrinkage values are typical values; measure your clays with shrinkage bars.'}</p>
-</section>${p.seams ? seamsHTML(p.seams) : ''}${p.finish ? finishHTML(p.finish) : ''}${p.assembly ? assemblyHTML(p.assembly) : ''}`;
+</section>${p.seams ? seamsHTML(p.seams) : ''}${p.finish ? finishHTML(p.finish) : ''}${p.leaf ? leafHTML(p.leaf) : ''}${p.firings ? firingsHTML(p.firings) : ''}${p.assembly ? assemblyHTML(p.assembly) : ''}`;
 }
 
 /** Seam lengths per clay pair and the raised coil. */
@@ -77,6 +80,29 @@ function finishHTML(f) {
   return `<section class="ps-finish"><h2>Finishes</h2><div class="ps-finish-row"><div class="ps-finish-map">${f.map}<p class="ps-note">Colours are approximate.</p></div>
 <div class="ps-finish-data"><table class="ps-clays"><thead><tr><th>Finish</th><th class="num">Area %</th><th class="num">mm² per slice</th><th class="num">mm² per 100 cm²</th></tr></thead><tbody>${a}</tbody></table>
 ${warn}<h3>Wax plan</h3>${wax}</div></div></section>`;
+}
+
+/** Gold leaf: the numbered map, the piece sizes and the leaf to buy. */
+function leafHTML(l) {
+  const s = l.sheet;
+  const items = s.pieces.map((q) => `<li><b>${q.n}</b> ${n(q.w, 1)} × ${n(q.h, 1)} mm, ${n(q.area, 1)} mm²</li>`).join('');
+  const warn = s.warnings.length ? `<ul class="ps-warn">${s.warnings.map((w) => `<li>${esc(w.text)}</li>`).join('')}</ul>` : '';
+  const scale = Math.abs(l.scale - 1) < 0.005 ? 'Fired size, 1:1: lay tracing paper over the map and trace each piece.' : `Drawn at ${n(l.scale, 1)} × fired size.`;
+  return `<section class="ps-leaf"><h2>Gold leaf under glaze</h2><div class="ps-finish-row"><div class="ps-finish-map">${l.map}<p class="ps-note">${scale}</p></div>
+<div class="ps-finish-data"><table class="ps-clays"><tbody>
+<tr><td>Pieces per slice</td><td class="num">${s.pieces.length}</td></tr>
+<tr><td>Leaf per slice, fired</td><td class="num">${n(s.area, 1)} mm²</td></tr>
+<tr><td>Leaf per 100 cm² of pattern</td><td class="num">${n(s.per100, 0)} mm²</td></tr>
+<tr><td>${n(s.sheet, 0)} mm leaves per 100 cm²</td><td class="num">${n(s.sheetsPer100, s.sheetsPer100 < 1 ? 2 : 1)}</td></tr>
+</tbody></table>${warn}
+<ol class="ps-leaf-list">${items}</ol>
+<p class="ps-note">Sizes are fired, after a ${n(s.shrinkage, 1)} % shrinkage. Each piece is inset ${n(s.margin, 1)} mm from its edges, so the leaf and the clear over it stay off the seams. Leaf counts allow half again for offcuts.</p></div></div></section>`;
+}
+
+/** Firings in order: the kiln and atmosphere for each. */
+function firingsHTML(f) {
+  return `<section class="ps-firing"><h2>Firings</h2><ol class="ps-steps">${f.map((x) => `<li><b>${esc(x.name)}</b>, ${esc(x.kiln.toLowerCase())}. ${esc(x.text)}</li>`).join('')}</ol>
+<p class="ps-note">Kiln and atmosphere only. Temperatures, holds and cooling come from your clay, your glazes and your tests.</p></section>`;
 }
 
 /** Parts list and numbered steps of a constructed cane. */

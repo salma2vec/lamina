@@ -30,16 +30,19 @@ p.ps-fit { padding-left: 0; }
 .ps-parts .sw { display: inline-block; width: 3mm; height: 3mm; border: 0.1mm solid #1b1a18; margin-right: 2mm; vertical-align: -0.4mm; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 .ps-steps { margin: 0; padding-left: 5mm; font-size: 9pt; }
 .ps-steps li { margin: 0 0 1mm; }
-.ps-seams, .ps-finish { break-inside: avoid; margin-bottom: 4mm; }
+.ps-seams, .ps-finish, .ps-leaf, .ps-firing { break-inside: avoid; margin-bottom: 4mm; }
 #print-sheet h2 { font: 600 10.5pt "Helvetica Neue", Arial, sans-serif; margin: 0 0 1.5mm; }
 #print-sheet h3 { font: 600 9pt "Helvetica Neue", Arial, sans-serif; margin: 2mm 0 1mm; }
-.ps-seams table, .ps-finish table { border-collapse: collapse; width: 100%; font-size: 9pt; margin-bottom: 2mm; }
-.ps-seams th, .ps-finish th { text-align: left; font-weight: 400; color: #5f5a52; padding: 0.6mm 2mm 0.6mm 0; border-top: 0.1mm solid #bbb; }
-.ps-seams td, .ps-finish td { padding: 0.6mm 2mm 0.6mm 0; border-top: 0.1mm solid #bbb; }
-.ps-seams .num, .ps-finish .num { text-align: right; font-family: Menlo, Consolas, monospace; font-variant-numeric: tabular-nums; }
+.ps-seams table, .ps-finish table, .ps-leaf table { border-collapse: collapse; width: 100%; font-size: 9pt; margin-bottom: 2mm; }
+.ps-seams th, .ps-finish th, .ps-leaf th { text-align: left; font-weight: 400; color: #5f5a52; padding: 0.6mm 2mm 0.6mm 0; border-top: 0.1mm solid #bbb; }
+.ps-seams td, .ps-finish td, .ps-leaf td { padding: 0.6mm 2mm 0.6mm 0; border-top: 0.1mm solid #bbb; }
+.ps-seams .num, .ps-finish .num, .ps-leaf .num { text-align: right; font-family: Menlo, Consolas, monospace; font-variant-numeric: tabular-nums; }
 .ps-total td { border-top: 0.3mm solid #1b1a18; }
 .ps-finish-row { display: flex; gap: 6mm; align-items: flex-start; }
 .ps-finish-map svg { display: block; }
 .ps-finish-data { flex: 1; }
 .ps-finish .sw { display: inline-block; width: 3mm; height: 3mm; border: 0.1mm solid #1b1a18; margin-right: 2mm; vertical-align: -0.4mm; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 .ps-wax { margin: 0 0 2mm; padding-left: 4mm; font-size: 9pt; }
+.ps-leaf-list { margin: 0 0 2mm; padding: 0; list-style: none; column-count: 2; column-gap: 6mm; font-size: 8.5pt; }
+.ps-leaf-list li { break-inside: avoid; font-family: Menlo, Consolas, monospace; font-variant-numeric: tabular-nums; }
+.ps-leaf-list b { display: inline-block; min-width: 6mm; font-weight: 600; }

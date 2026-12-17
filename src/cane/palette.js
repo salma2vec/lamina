@@ -5,12 +5,14 @@
  * shrinkage values are typical values for the clay type; measure your own
  * clays with shrinkage bars (see barShrinkage in src/sheet/quantities.js).
  * Optional swatch fields: white (a white body that takes celadon and
- * sang de boeuf), chrome (stained with chrome oxide).
+ * sang de boeuf), chrome (stained with chrome oxide). medium names the
+ * bodies on a wall label.
  */
 export const PRESETS = {
   deeptime: {
     name: 'Deep Time',
     note: 'Typical values. Measure your own clays.',
+    medium: 'Porcelain, sandalwood stoneware, iron-red and volcanic black clays',
     swatches: [
       { name: 'Porcelain', colour: '#efeae0', shrinkage: 13, white: true },
       { name: 'Sandalwood (grogged)', colour: '#c9a27a', shrinkage: 12 },
@@ -21,6 +23,7 @@ export const PRESETS = {
   porcelainbase: {
     name: 'Stained porcelain base',
     note: 'One white body, stained. Typical values. Measure your own clays.',
+    medium: 'Stained porcelain',
     swatches: [
       { name: 'Porcelain', colour: '#efeae0', shrinkage: 13, white: true },
       { name: 'Sandalwood (+ grog and iron)', colour: '#c9a27a', shrinkage: 12.5 },
@@ -28,8 +31,21 @@ export const PRESETS = {
       { name: 'Black (+ black stain)', colour: '#2a2622', shrinkage: 13 },
     ],
   },
+  redvelvet: {
+    name: 'Red velvet, five bodies',
+    note: 'Four bodies and a maroon wedged from the sandalwood. Typical values: fire a shrinkage bar of each and a joined tile before a cane.',
+    medium: 'Porcelain, ivory and sandalwood stoneware, iron-red and volcanic black clays',
+    swatches: [
+      { name: 'Porcelain', colour: '#efeae0', shrinkage: 13, white: true },
+      { name: 'Ivory stoneware', colour: '#e3d3b4', shrinkage: 12 },
+      { name: 'Sandalwood stoneware', colour: '#c9a27a', shrinkage: 12 },
+      { name: 'Maroon (sandalwood + red iron oxide)', colour: '#6e2a22', shrinkage: 12 },
+      { name: 'Volcanic black', colour: '#2a2622', shrinkage: 12 },
+    ],
+  },
   sandalwood: {
     name: 'Porcelain / Sandalwood stoneware / Volcanic black',
+    medium: 'Porcelain, sandalwood stoneware and volcanic black clay',
     swatches: [
       { name: 'Porcelain', colour: '#efeae0', shrinkage: 13 },
       { name: 'Sandalwood stoneware', colour: '#c9a27a', shrinkage: 12 },
@@ -38,6 +54,7 @@ export const PRESETS = {
   },
   stained: {
     name: 'Stained porcelain',
+    medium: 'Stained porcelain',
     swatches: [
       { name: 'Porcelain', colour: '#efeae0', shrinkage: 13 },
       { name: 'Cobalt blue', colour: '#2f4a82', shrinkage: 13 },

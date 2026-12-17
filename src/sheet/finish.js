@@ -13,6 +13,7 @@ import { boundaryLines, lineLength } from '../cane/seams.js';
 /**
  * Finishes in a fixed order; a finish index is a position in this list.
  * whiteOnly: the glaze needs a white body. zinc: the glaze carries zinc.
+ * leaf: gold leaf, cut piece by piece after the glaze firing.
  * mix: approximate preview colour and how much it covers the clay (0..1).
  */
 export const FINISHES = [
@@ -23,6 +24,8 @@ export const FINISHES = [
   { id: 'ash', name: 'Wood ash', glaze: true, mix: ['#9c8648', 0.68] },
   { id: 'crackle', name: 'Crackle', glaze: true, mix: ['#efe9dc', 0.35] },
   { id: 'crystalline', name: 'Crystalline', glaze: true, whiteOnly: true, zinc: true, disabled: true, note: 'Planned for 2027', mix: ['#5f8a8c', 0.85] },
+  // Yūri-kinsai: gold leaf on the fired glaze, sealed under low-fire clear in a third firing (src/sheet/leaf.js).
+  { id: 'leaf', name: 'Gold leaf', glaze: true, leaf: true, mix: ['#c9a54a', 0.9] },
 ];
 
 export const NO_OVERRIDE = 255;

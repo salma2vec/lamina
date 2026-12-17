@@ -3,6 +3,8 @@
  */
 import { el, fx } from './dom.js';
 import { FINISHES, NO_OVERRIDE, finishColour } from '../sheet/finish.js';
+import { firingPlan } from '../sheet/firing.js';
+import { finishUse } from './export.js';
 
 const chip = (colour, cls = 'sw') => {
   const c = el('span', { class: cls });
@@ -148,5 +150,12 @@ export function finishFigures(app) {
     out.push(el('p', { class: 'note', text: `Wax plan: ${s.wax.map((w) => `${w.name} next to ${w.next.toLowerCase()}, ${fx(w.length, 0)} mm`).join('; ')}. About ${fx(s.waxArea, 0)} mm² of raw clay per slice.` }));
   }
   out.push(el('p', { class: 'note', text: 'Areas are per slice at reduced size.' }));
+  const leaf = f.leaf;
+  if (leaf) {
+    for (const w of leaf.warnings) out.push(el('p', { class: 'warn', text: w.text }));
+    out.push(el('p', { class: 'note', text: `Gold leaf: ${leaf.pieces.length} piece${leaf.pieces.length === 1 ? '' : 's'}, ${fx(leaf.area, 1)} mm² per slice, fired. About ${fx(leaf.sheetsPer100, leaf.sheetsPer100 < 1 ? 2 : 1)} leaves of ${leaf.sheet} mm per 100 cm². The build sheet numbers each piece.` }));
+  }
+  const plan = firingPlan(finishUse(app));
+  out.push(el('p', { class: 'note', text: `Firings: ${plan.map((x) => `${x.name.toLowerCase()} (${x.kiln.toLowerCase()})`).join(', then ')}.` }));
   return out;
 }

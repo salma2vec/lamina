@@ -1,7 +1,9 @@
 /** Exports: SVG, PNG, printable build sheet and session files. */
 import { download, slug, fx } from './dom.js';
 import { localDateString } from '../daily.js';
-import { caneSVG, finishMapSVG } from '../sheet/svg.js';
+import { caneSVG, finishMapSVG, leafMapSVG } from '../sheet/svg.js';
+import { firingPlan, mediumBody, mediumLine, usedFinishes } from '../sheet/firing.js';
+import { PRESETS } from '../cane/palette.js';
 import { FINISHES, finishColour } from '../sheet/finish.js';
 import { printSheetHTML } from '../sheet/print.js';
 import { renderCane } from '../cane/render.js';
@@ -51,6 +53,29 @@ function finishPrint(app) {
   return { map, sheet: f.sheet, warnings: f.warnings, legend };
 }
 
+/** Numbered leaf map at fired size, or enlarged when the fired slice is small. */
+function leafPrint(app) {
+  const l = app.d.finish && app.d.finish.leaf;
+  if (!l) return undefined;
+  const p = app.params;
+  const width = l.firedWidth >= 30 ? Math.min(l.firedWidth, 120) : 56;
+  const map = leafMapSVG({ mask: l.mask, pieces: l.pieces, G: app.G, shape: p.outline.shape, aspect: p.outline.aspect, width, firedWidth: l.firedWidth });
+  return { map, sheet: l, scale: width / l.firedWidth };
+}
+
+/** Finish ids in use and whether bronze runs along the seams. */
+export function finishUse(app) {
+  const f = app.d.finish;
+  return { used: usedFinishes(f ? f.grid : null), seams: !!(app.params.seams.show && app.d.seams && app.d.seams.lines.length) };
+}
+
+/** Medium line for a wall label. */
+export function medium(app) {
+  const p = app.params, s = app.source;
+  const named = PRESETS[p.palette.preset] || (s && s.kind === 'template' ? s.template : null);
+  return mediumLine({ body: mediumBody(named, p.palette.swatches), ...finishUse(app) });
+}
+
 /** Printable area inside the 12 mm page margins, in mm. */
 const PRINTABLE = { A4: [186, 273], letter: [191.9, 255.4] };
 
@@ -68,6 +93,7 @@ export function metadata(app) {
     return [
       { label: 'Source', value: `${s.name} (cane template)` },
       { label: 'Parameters', value: vals.join(', ') },
+      { label: 'Medium', value: medium(app) },
       { label: 'Date', value: localDateString() },
     ];
   }
@@ -79,6 +105,7 @@ export function metadata(app) {
   rows.push({ label: 'Section', value: `zoom ${fx(p.outline.zoom, 2)}, rotation ${fx(p.outline.rotation, 0)}°, offset ${fx(p.outline.ox, 1)}, ${fx(p.outline.oy, 1)} ${app.unit}` });
   rows.push({ label: 'Levels', value: `${p.levels}; thresholds ${p.thresholds.map((t) => t.toFixed(3)).join(', ')}` });
   rows.push({ label: 'Clean-up', value: `majority ${p.clean.median} px, open/close ${p.clean.openClose} px, smooth ${p.clean.smooth} px, minimum feature ${fx(p.clean.minFeature, 1)} mm` });
+  rows.push({ label: 'Medium', value: medium(app) });
   rows.push({ label: 'Date', value: localDateString() });
   return rows;
 }
@@ -153,7 +180,8 @@ export async function runExport(kind, app, ctx) {
     const fit = { page: size === 'A4' ? 'A4' : 'Letter', width, height, printWidth, printHeight };
     const sheet = document.getElementById('print-sheet');
     sheet.innerHTML = printSheetHTML({ svg, sheet: app.d.sheet, params: { ...app.params.cane, minFeature: app.params.cane.minReduced }, meta: metadata(app), title: title(app), fit, assembly: assembly(app),
-      seams: app.params.seams.show && app.d.seams ? app.d.seams.sheet : undefined, finish: finishPrint(app) });
+      seams: app.params.seams.show && app.d.seams ? app.d.seams.sheet : undefined, finish: finishPrint(app), leaf: leafPrint(app),
+      firings: app.d.finish || finishUse(app).seams ? firingPlan(finishUse(app)) : undefined });
     window.print();
     return width > printWidth || height > printHeight ? `The template is larger than ${fit.page} and will be cut off. Export the SVG instead.` : null;
   }

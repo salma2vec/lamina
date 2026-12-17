@@ -19,6 +19,7 @@ import { outlineArea } from '../cane/outline.js';
 import { clayGrid, seamLines, touchingPairs } from '../cane/seams.js';
 import { FINISHES, finishGrid, finishSheet, finishWarnings, usage, usedPairs, finishColour, decodeMask, encodeMask, NO_OVERRIDE } from '../sheet/finish.js';
 import { drawSeams } from './seams-draw.js';
+import { leafSheet, LEAF_INDEX } from '../sheet/leaf.js';
 
 export const STAGES = ['slice', 'crop', 'quant', 'clean', 'render', 'sheet', 'pattern'];
 
@@ -480,6 +481,9 @@ export class App {
       fd.sheet = finishSheet({
         clays: fd.clays, finishes: fd.grid, G: this.G, size: p.cane.size, target: p.cane.target, sliceArea, swatches: p.palette.swatches,
       });
+      fd.leaf = fd.grid.includes(LEAF_INDEX)
+        ? leafSheet({ finishes: fd.grid, clays: fd.clays, G: this.G, target: p.cane.target, swatches: p.palette.swatches })
+        : null;
     }
   }
 

@@ -218,6 +218,25 @@ For Diagenesis, keep the low-fire atmospheric surface study distinct from the hi
 
 The technical sources describe several copper-red mechanisms and process sensitivities. [19][20] Use those as reading for a specific tested body / glaze system. Earlier example additions are intentionally not presented here as a transferable recipe.
 
+### 6.3 Gold leaf under glaze (yūri-kinsai)
+
+Yūri-kinsai (釉裏金彩) is a technique from Ishikawa, Japan. The potter cuts gold leaf into pieces and lays them on a glaze-fired piece with a thin coat of low-temperature glaze. A transparent low-temperature glaze goes over the leaf, and the piece is fired again. The glaze protects the gold and softens its shine. [24]
+
+Set a clay or a painted area to Gold leaf. The build sheet then gives:
+
+- A map with each piece numbered. When the fired slice is 30 mm wide or more, the map is at fired size: lay tracing paper over it and trace the pieces.
+- The fired size and area of each piece. Each piece is 0.5 mm in from every edge of its region, so the leaf and the clear glaze stay off the seams and the bronze.
+- The leaf to buy: 80 mm leaves per 100 cm² of pattern, with half again for offcuts.
+- Warnings for regions too narrow for the margin, for pieces under 1 mm², and for sang de boeuf in the same piece. The leaf firing heats the copper red again in oxygen.
+
+Use real gold leaf, 22 carat or finer. Imitation leaf ("Dutch metal") is brass and burns black in the kiln. Gilding with size and leaf after the last firing is a different method: the leaf stays on the surface and is never fired. [25]
+
+### 6.4 Firing plan and medium line
+
+The build sheet lists the firings that the finishes need, in order: bisque, then the glaze firing, then the gold leaf firing when a region has leaf. For each firing it names the kiln and the atmosphere. Sang de boeuf and celadon need reduction, which usually means a gas kiln. [19] The plan gives no temperatures, holds or cooling. Get those from your clay, your glazes and your tests.
+
+The top of the build sheet also gives a medium line for a wall label, made from the clays and the finishes in use. For example: "Porcelain, ivory and sandalwood stoneware, iron-red and volcanic black clays (nerikomi agateware), sang de boeuf glaze fired in gas reduction, bronze metallic glaze, gold leaf sealed under glaze".
+
 ## 7. Studio safety
 
 ### 7.1 Silica dust
@@ -270,3 +289,5 @@ Treat SiC as a fine abrasive dust. Weigh and mix it wet, with a respirator.
 21. Ceramic Arts Daily Community, Silicon carbide in glazes: https://community.ceramicartsdaily.org/topic/4341-silicon-carbide-in-glazes/
 22. UK Health and Safety Executive, CR2 Ceramics: Silica – General ventilation: https://www.hse.gov.uk/PUBNS/guidance/cr2.pdf
 23. Mason Color Works, SDS for 6600 Black stain (copy hosted by Delta College): https://employees.delta.edu/facilities/_safety-data-sheets/mason-stain-black-6600-mason-color-works.pdf
+24. Japan Tourism Agency, Yūri-kinsai Underglaze Gold Leaf: https://www.mlit.go.jp/tagengo-db/common/001653888.pdf
+25. Ceramic Arts Network, Luster 101: https://ceramicartsnetwork.org/pottery-making-illustrated/pottery-making-illustrated-article/Luster-101
